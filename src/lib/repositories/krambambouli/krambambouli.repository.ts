@@ -165,11 +165,13 @@ export class KrambambouliRepository extends Repository {
       WITH
 
       upsert_customer AS (
+          -- Emails are stored in lowercase, so one address is one customer.
           INSERT INTO customers (email, first_name, last_name)
-          VALUES ($1, $2, $3)
-          ON CONFLICT (email) DO UPDATE
-            SET first_name = EXCLUDED.first_name,
-                last_name = EXCLUDED.last_name
+          VALUES (lower($1), $2, $3)
+          -- An existing customer keeps the name they first gave: another order with
+          -- this email mustn't rename them, and with them all their earlier orders.
+          -- The no-op update is there so RETURNING also gives the existing customer.
+          ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
           -- Return the customer fields here: the final SELECT can't read a customer
           -- inserted in this same statement from the customers table (all parts of a
           -- WITH statement see the same snapshot), so it joins this CTE instead.
