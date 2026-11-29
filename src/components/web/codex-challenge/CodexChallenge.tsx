@@ -135,6 +135,7 @@ export default function CodexChallenge({
                   flagImages={flagImages}
                   song={song}
                   setSong={setSong}
+                  showRecording
                 />
                 <div className={styles.buttonContainer}>
                   <Button
