@@ -181,17 +181,36 @@ marker_anonymised="db-pull: anonymised"
 marker_personal="db-pull: with personal data"
 $KEEP_PERSONAL_DATA && marker="$marker_personal" || marker="$marker_anonymised"
 
-# The throwaway Postgres: same image as the local one, no network, data and /tmp in memory.
-# A run that is killed can leave one behind (its data is still only in memory); remove those
-# first.
+# The throwaway Postgres: same image as the local one, no network, everything it writes in
+# memory.
 scratch_label="tvat.db-pull.scratch"
-docker ps -aq --filter "label=$scratch_label" | xargs -r docker rm -f >/dev/null
+# A run that was killed can leave its container behind (its data is still only in memory).
+# Remove those, but not the container of another pull that is still running: each container
+# is labelled with the PID of the run that started it.
+for id in $(docker ps -aq --filter "label=$scratch_label"); do
+  pid="$(docker inspect -f "{{index .Config.Labels \"$scratch_label\"}}" "$id" 2>/dev/null)" || continue
+  kill -0 "$pid" 2>/dev/null || docker rm -f "$id" >/dev/null 2>&1 || true
+done
 image="$(docker inspect -f '{{.Config.Image}}' "$(docker compose ps -q database)")"
-scratch="$(docker run -d --rm --label "$scratch_label" --network none \
-  --tmpfs /var/lib/postgresql --tmpfs /tmp \
+# tmpfs on /tmp, on the data directory, and on every VOLUME the image declares: otherwise
+# Docker would mount an anonymous volume on disk there (postgres 17 and older declare
+# /var/lib/postgresql/data, 18 declares /var/lib/postgresql).
+pgdata="$(docker image inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$image" \
+  | sed -n 's/^PGDATA=//p')"
+tmpfs_args=(--tmpfs /tmp --tmpfs /var/lib/postgresql)
+for dir in $pgdata $(docker image inspect -f '{{range $dir, $_ := .Config.Volumes}}{{$dir}} {{end}}' "$image"); do
+  [[ "$dir" == /var/lib/postgresql ]] || tmpfs_args+=(--tmpfs "$dir")
+done
+# --log-driver none: Postgres's error messages can quote rows, and Docker's default log
+# driver writes them to a file on disk.
+scratch="$(docker run -d --rm --label "$scratch_label=$$" --network none --log-driver none \
+  "${tmpfs_args[@]}" \
   -e POSTGRES_USER=pull -e POSTGRES_DB=pull -e POSTGRES_HOST_AUTH_METHOD=trust \
   "$image")" || die "could not start a temporary Postgres container"
 trap 'docker rm -f "$scratch" >/dev/null 2>&1 || true' EXIT
+# --tmpfs mounts aren't listed under Mounts; anything that is would be on disk.
+[[ -z "$(docker inspect -f '{{range .Mounts}}{{.Destination}} {{end}}' "$scratch")" ]] \
+  || die "the temporary Postgres container has a mount on disk; stopping before any data is copied"
 scratch_pg() { docker exec -i -e PGHOST=127.0.0.1 -e PGUSER=pull -e PGDATABASE=pull "$scratch" "$@"; }
 
 # Over TCP: while the image initialises the database, Postgres only listens on its socket.
@@ -212,11 +231,19 @@ if ! $KEEP_PERSONAL_DATA; then
   scratch_pg psql -X -q -v ON_ERROR_STOP=1 --single-transaction <dev/postgres/anonymise.sql >/dev/null \
     || die "anonymising failed; local database left untouched"
 fi
+# pg_restore -f - wraps large objects in its own BEGIN/COMMIT, which would commit the local
+# restore below halfway. The site doesn't use them; stop if a dump ever has some.
+large_objects="$(scratch_pg psql -XAtq </dev/null -c "select count(*) from pg_largeobject_metadata")" \
+  || die "could not inspect the temporary database; local database left untouched"
+[[ "$large_objects" == 0 ]] \
+  || die "the dump has large objects, which the restore can't replace atomically; local database left untouched"
 scratch_pg pg_dump -Fc --no-owner --no-acl -f /tmp/pull.dump </dev/null \
   || die "dumping the temporary database failed; local database left untouched"
 
+# to_regnamespace: NULL, not an error, when the local database has no public schema.
 current_marker="$(local_pg psql -XAtq </dev/null -c \
-  "select coalesce(obj_description('public'::regnamespace, 'pg_namespace'), '')")"
+  "select coalesce(obj_description(to_regnamespace('public'), 'pg_namespace'), '')")" \
+  || die "could not read the local database; it was left untouched"
 
 mkdir -p .db-backups
 backup=""

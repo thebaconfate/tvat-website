@@ -161,6 +161,11 @@ if [[ -f .env ]]; then
   else
     info "exists and has every key the site needs"
   fi
+  # The database is published on 127.0.0.1 only. A client that resolves localhost to ::1
+  # first and doesn't fall back to IPv4 can't connect.
+  if [[ "$(env_get DB_HOST)" == localhost ]]; then
+    info "DB_HOST=localhost: set it to 127.0.0.1, the database only listens on IPv4"
+  fi
 else
   env_template "$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')" > .env
   info "created with local defaults and a generated database password"
