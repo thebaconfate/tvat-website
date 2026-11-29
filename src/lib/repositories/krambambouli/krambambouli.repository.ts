@@ -40,10 +40,6 @@ type OrderQueryResult = {
   pickupLocationName: string;
 };
 
-/**
- * Which `krambambouli_orders` column each patchable field writes to.
- * Column names are interpolated into SQL, so they must only ever come from here.
- */
 const orderPatchColumns = {
   paid: "paid",
   received: "received",
@@ -154,10 +150,6 @@ export class KrambambouliRepository extends Repository {
     return result.rows;
   }
 
-  /**
-   * Creates the order. Returns null when an order with `order.id` already exists
-   * (a resubmission), in which case nothing is inserted.
-   */
   async createOrder(
     order: KrambambouliOrderFormData,
   ): Promise<OrderData | null> {
@@ -166,13 +158,8 @@ export class KrambambouliRepository extends Repository {
 
       upsert_customer AS (
           INSERT INTO customers (email, first_name, last_name)
-          VALUES ($1, $2, $3)
-          ON CONFLICT (email) DO UPDATE
-            SET first_name = EXCLUDED.first_name,
-                last_name = EXCLUDED.last_name
-          -- Return the customer fields here: the final SELECT can't read a customer
-          -- inserted in this same statement from the customers table (all parts of a
-          -- WITH statement see the same snapshot), so it joins this CTE instead.
+          VALUES (lower($1), $2, $3)
+          ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
           RETURNING id as customer_id, email, first_name, last_name
       ),
 
