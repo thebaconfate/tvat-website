@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import styles from "./RandomSongPicker.module.css";
-import { LanguageEnum, type Language, type Song } from "@/lib/codex-challenge";
+import {
+  LanguageEnum,
+  youtubeVideoId,
+  type Language,
+  type Song,
+} from "@/lib/codex-challenge";
 
 /** The flag image URLs, prepared with getImage() by CodexChallengePage.astro. */
 export type FlagImages = {
@@ -19,6 +24,8 @@ interface Props {
   alreadySelectedSongs?: Set<Song>;
   setSong: (s: Song) => void;
   flagImages: FlagImages;
+  /** Show the song's YouTube recording, if it has one (when practising). */
+  showRecording?: boolean;
 }
 
 const limit: Record<Language, number> = {
@@ -53,8 +60,11 @@ export default function RandomSongPicker({
   alreadySelectedSongs,
   setSong,
   flagImages,
+  showRecording = false,
 }: Props) {
   const [error, setError] = useState<boolean>(false);
+  const videoId =
+    showRecording && song?.youtube ? youtubeVideoId(song.youtube) : undefined;
 
   function makeRandomFunction(langlist: Song[]) {
     return (_: React.MouseEvent<HTMLImageElement>) => {
@@ -177,6 +187,20 @@ export default function RandomSongPicker({
             ""
           )}
         </div>
+        {!error && song && videoId ? (
+          <iframe
+            key={videoId}
+            className={styles.recording}
+            src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+            title={`Opname: ${song.title}`}
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          ></iframe>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );
