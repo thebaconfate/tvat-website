@@ -21,9 +21,25 @@ function escapeHtml(text: string) {
 // Only the board gets an email. A confirmation to the address the submitter typed would
 // let anyone send mail from our domain to any address, so the page confirms instead.
 export async function POST({ request }: APIContext) {
+  // A bad request is the client's mistake: answer 400, and don't log it as a server error.
+  let data: unknown;
   try {
-    const data = await request.json();
-    const form = contactFormSchema.parse(data);
+    data = await request.json();
+  } catch {
+    return new Response(JSON.stringify("The request body must be JSON"), {
+      status: 400,
+    });
+  }
+  const parsed = contactFormSchema.safeParse(data);
+  if (!parsed.success) {
+    // { errors, properties: { <field>: { errors } } }: the form shows these per field.
+    return new Response(JSON.stringify(z4.treeifyError(parsed.error)), {
+      status: 400,
+    });
+  }
+  const form = parsed.data;
+
+  try {
     const html = `
         <h2>Contact form submission</h2>
         <p><strong>Name:</strong> ${escapeHtml(form.name)}</p>
@@ -55,9 +71,6 @@ export async function POST({ request }: APIContext) {
     );
   } catch (e) {
     console.error(e);
-    if (e instanceof z4.ZodError) {
-      return new Response(JSON.stringify(z4.treeifyError(e)), { status: 400 });
-    }
     return new Response(JSON.stringify("Something went wrong"), {
       status: 500,
     });
