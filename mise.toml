@@ -21,6 +21,6 @@ depends = ["db:up"]
 run = "pnpm db:migrate"
 
 [tasks."db:pull"]
-description = "Replace the local database with a copy of production (Railway)"
+description = "Replace the local database with an anonymised copy of production (Railway)"
 depends = ["db:up"]
 run = "scripts/db-pull.sh"

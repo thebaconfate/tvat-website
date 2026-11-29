@@ -43,7 +43,40 @@ so it is either applied completely or not at all, and two runs at once take turn
 
 `scripts/db-pull.sh` (or `mise run db:pull`) replaces your local database with a copy of
 production's. It runs `pg_dump` inside the Railway Postgres service over `railway ssh`, so the
-production database needs no public endpoint, and it backs up your local database to
-`.db-backups/` first. You need access to the Railway project (`railway login`,
-`railway link`). The PostgreSQL tools it uses locally run inside the database container, so
-they needn't be installed.
+production database needs no public endpoint. You need access to the Railway project
+(`railway login`, `railway link`); only give that to people who need it (#100). The
+PostgreSQL tools it uses locally run inside the database container, so they needn't be
+installed. Their version has to be at least production's: a dump can't be restored
+into an older Postgres. The script checks this first, and tells you when to update the image
+in `docker-compose.yml`.
+
+**What it copies:** everything, but the personal data is replaced with fake data
+(`dev/postgres/anonymise.sql`) before anything is written to your disk. The dump is restored
+into a throwaway Postgres container that keeps its data in memory, anonymised there, and
+only that copy goes into your local database. So the real data isn't in a temp file, nor in
+dead rows or the write-ahead log of your database volume. (Like anything in memory, it could
+reach swap.)
+
+- customers: names, and emails become `customer-<id>@example.invalid`;
+- orders: the name given with each order;
+- delivery addresses: street, number and bus (postal code and city stay, the delivery fees
+  depend on them);
+- users: names, emails become `user-<id>@example.invalid`, and every password becomes
+  `Dev-password1`. Users keep their roles, so you can log in as any of them;
+- pending emails (`email_jobs`) and password reset tokens are deleted.
+
+When you add a table or column that holds personal data, add it to `anonymise.sql` too.
+
+`--keep-personal-data` keeps the real data, for the rare case you need it. That copy counts
+as production data (GDPR): don't share it, and replace it with a normal pull when you're done.
+
+**Backups:** before replacing your local database, the script backs it up to `.db-backups/`.
+After a successful restore it keeps the 3 newest, and says which ones it removes. It doesn't
+back up a database that came from a `--keep-personal-data` pull: that's a copy of production
+you can pull again. Each pull records how it was made in a comment on the `public` schema.
+Backups made before pulls were anonymised hold real data, and so does the first backup of a
+database pulled before then; delete them (`rm -r .db-backups`).
+
+The local database only listens on `127.0.0.1`, so it isn't reachable from the network. Use
+`DB_HOST=127.0.0.1`: a client that resolves `localhost` to the IPv6 `::1` first, without
+falling back to IPv4, can't connect.
