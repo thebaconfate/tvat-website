@@ -1,14 +1,10 @@
 services:
   database:
     image: postgres:18
-    # Only reachable from this machine: after db-pull.sh it holds a copy of production.
-    # The container gets only the POSTGRES_* variables below, not the whole .env.
-    # IPv4 only, so connect to 127.0.0.1 (DB_HOST): binding ::1 fails where IPv6 is off.
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-      # Run in alphabetical order, only when the volume is first created
       - ./dev/postgres/initialize-postgres.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
       - ./dev/postgres/seed.sql:/docker-entrypoint-initdb.d/20-seed.sql:ro
     environment:
