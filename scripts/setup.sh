@@ -8,12 +8,13 @@
 #   3. pnpm install --frozen-lockfile
 #   4. The local database (Docker). A new one gets the schema and development data from
 #      dev/postgres/; then the migrations in migrations/ are applied (pnpm db:migrate).
-#   5. Optionally a copy of the production data (scripts/db-pull.sh, needs Railway access),
-#      followed by the migrations it doesn't have yet.
+#   5. Optionally a copy of the production data with the personal data replaced
+#      (scripts/db-pull.sh, needs Railway access), followed by the migrations it doesn't
+#      have yet.
 #
 # Usage: scripts/setup.sh [--yes] [--pull]
 #   --yes    don't ask anything (no production copy unless --pull is given too)
-#   --pull   copy the production data into the local database
+#   --pull   copy the production data into the local database (anonymised)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -221,7 +222,7 @@ info "ready on localhost:${DB_PORT:-$(env_get DB_PORT)}: $(db_query "select coun
 # --- 5. Production data (optional) ----------------------------------------------
 
 if $PULL || { command -v railway >/dev/null 2>&1 &&
-  ask "Replace the local data with a copy of production (needs access to the Railway project)?" n; }; then
+  ask "Replace the local data with an anonymised copy of production (needs access to the Railway project)?" n; }; then
   step "Production data"
   scripts/db-pull.sh --yes
   info "applying migrations production doesn't have yet ..."

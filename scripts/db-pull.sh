@@ -3,7 +3,12 @@
 #
 # - The remote is only read (pg_dump); nothing is ever written to it.
 # - The local database is replaced atomically: if the restore fails, it is left untouched.
-# - A backup of the local database is written to .db-backups/ before it is replaced.
+# - Personal data is replaced with fake data (dev/postgres/anonymise.sql) in that same
+#   transaction, so it never lands in the local database. Users keep their roles: log in as
+#   user-<id>@example.invalid with the password Dev-password1.
+# - A backup of the local database is written to .db-backups/ before it is replaced, unless
+#   it holds real personal data (a copy of production you can pull again). Only the 3
+#   newest backups are kept.
 #
 # Remote: by default, pg_dump runs *inside* the Railway Postgres service via `railway ssh`
 # and the dump is streamed back, so the database needs no public endpoint and no
@@ -19,16 +24,23 @@
 #                         (connects from inside the container, so not via localhost)
 #   DB_USER, DB_PASSWORD, DB_DATABASE   the local DB (same as the app uses)
 #
-# Usage: scripts/db-pull.sh [--yes]
+# Usage: scripts/db-pull.sh [--yes] [--keep-personal-data]
+#   --yes                  don't ask for confirmation
+#   --keep-personal-data   keep the real names, emails and addresses. Only for the rare case
+#                          you need them; delete the copy (pull again) when you're done.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 ASSUME_YES=false
+KEEP_PERSONAL_DATA=false
+KEEP_BACKUPS=3
 for arg in "$@"; do
   case "$arg" in
     -y|--yes) ASSUME_YES=true ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    --keep-personal-data) KEEP_PERSONAL_DATA=true ;;
+    # Print the comment block at the top of this file.
+    -h|--help) awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;;
     *) echo "Unknown argument: $arg" >&2; exit 1 ;;
   esac
 done
@@ -146,6 +158,13 @@ fi
 
 echo "Remote: $remote_desc (read only)"
 echo "Local:  $LOCAL_DB in the docker compose 'database' container (will be REPLACED)"
+if $KEEP_PERSONAL_DATA; then
+  echo "WARNING: --keep-personal-data: the copy keeps real customers' and users' names, emails"
+  echo "         and addresses. It counts as production data: don't share it, and replace it"
+  echo "         with an anonymised pull as soon as you're done."
+else
+  echo "Personal data is replaced with fake data (dev/postgres/anonymise.sql)."
+fi
 
 if ! $ASSUME_YES; then
   read -r -p "Continue? [y/N] " answer
@@ -164,11 +183,38 @@ dump_remote > "$tmp_dump"
 local_pg pg_restore --list <"$tmp_dump" >/dev/null 2>&1 \
   || die "remote dump is empty or corrupted; local database left untouched"
 
+# Real personal data: an email in customers or users outside the domains reserved for
+# examples and tests (example.com/.net/.org, .invalid, .test, .example, .localhost).
+# Seed data, anonymised pulls and users made with example addresses have none.
+real_email="email !~* '(@|\\.)(example\\.(com|net|org)|invalid|test|example|localhost)\$'"
+# (Only asked when both tables exist: a query on a missing table fails.)
+has_personal_data="$(local_pg psql -XAtq </dev/null -c \
+  "select to_regclass('public.customers') is not null and to_regclass('public.users') is not null")"
+if [[ "$has_personal_data" == t ]]; then
+  has_personal_data="$(local_pg psql -XAtq </dev/null -c "
+    select exists (select from customers where $real_email)
+        or exists (select from users where $real_email)")"
+fi
+
 mkdir -p .db-backups
-backup=".db-backups/local-$(date +%Y%m%d-%H%M%S).dump"
-echo "Backing up local database to $backup ..."
-local_pg pg_dump -Fc --no-owner --no-acl </dev/null >"$backup" \
-  || { rm -f "$backup"; die "backing up the local database failed; it was left untouched"; }
+backup=""
+if [[ "$has_personal_data" == t ]]; then
+  echo "Not backing up the local database: it holds real personal data (a copy of production"
+  echo "you can pull again), and backups shouldn't spread it."
+else
+  backup=".db-backups/local-$(date +%Y%m%d-%H%M%S).dump"
+  echo "Backing up local database to $backup ..."
+  local_pg pg_dump -Fc --no-owner --no-acl </dev/null >"$backup" \
+    || { rm -f "$backup"; die "backing up the local database failed; it was left untouched"; }
+fi
+
+# Keep the newest backups only. The names sort by date.
+shopt -s nullglob
+backups=(.db-backups/local-*.dump)
+shopt -u nullglob
+if (( ${#backups[@]} > KEEP_BACKUPS )); then
+  rm -f -- "${backups[@]:0:${#backups[@]}-KEEP_BACKUPS}"
+fi
 
 echo "Restoring into local database ..."
 {
@@ -176,6 +222,13 @@ echo "Restoring into local database ..."
   echo "DROP SCHEMA IF EXISTS public CASCADE;"
   echo "CREATE SCHEMA public;"
   local_pg pg_restore --no-owner --no-acl -f - <"$tmp_dump"
+  $KEEP_PERSONAL_DATA || cat dev/postgres/anonymise.sql
 } | local_pg psql -X -q -v ON_ERROR_STOP=1 --single-transaction >/dev/null
 
-echo "Done. Local '$LOCAL_DB' now mirrors the remote. Previous local data: $backup"
+if $KEEP_PERSONAL_DATA; then
+  echo "Done. Local '$LOCAL_DB' now mirrors the remote, WITH real personal data."
+else
+  echo "Done. Local '$LOCAL_DB' now mirrors the remote, with personal data replaced."
+  echo "Log in as user-<id>@example.invalid with the password Dev-password1."
+fi
+echo "Previous local data: ${backup:-not backed up}"

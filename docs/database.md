@@ -43,7 +43,30 @@ so it is either applied completely or not at all, and two runs at once take turn
 
 `scripts/db-pull.sh` (or `mise run db:pull`) replaces your local database with a copy of
 production's. It runs `pg_dump` inside the Railway Postgres service over `railway ssh`, so the
-production database needs no public endpoint, and it backs up your local database to
-`.db-backups/` first. You need access to the Railway project (`railway login`,
-`railway link`). The PostgreSQL tools it uses locally run inside the database container, so
-they needn't be installed.
+production database needs no public endpoint. You need access to the Railway project
+(`railway login`, `railway link`); only give that to people who need it (#100). The
+PostgreSQL tools it uses locally run inside the database container, so they needn't be
+installed.
+
+**What it copies:** everything, but the personal data is replaced with fake data in the same
+transaction as the restore (`dev/postgres/anonymise.sql`), so it never lands on your machine:
+
+- customers: names, and emails become `customer-<id>@example.invalid`;
+- delivery addresses: street, number and bus (postal code and city stay, the delivery fees
+  depend on them);
+- users: names, emails become `user-<id>@example.invalid`, and every password becomes
+  `Dev-password1`. Users keep their roles, so you can log in as any of them;
+- pending emails (`email_jobs`) and password reset tokens are deleted.
+
+When you add a table or column that holds personal data, add it to `anonymise.sql` too.
+
+`--keep-personal-data` keeps the real data, for the rare case you need it. That copy counts
+as production data (GDPR): don't share it, and replace it with a normal pull when you're done.
+
+**Backups:** before replacing your local database, the script backs it up to `.db-backups/`
+and keeps the 3 newest. It doesn't back up a database that holds real personal data (an email
+outside `example.com`, `.invalid`, `.test` and the other reserved domains): that's a copy of
+production you can pull again. Backups made before pulls were anonymised hold real data;
+delete them (`rm -r .db-backups`).
+
+The local database only listens on `127.0.0.1`, so it isn't reachable from the network.
