@@ -46,7 +46,9 @@ production's. It runs `pg_dump` inside the Railway Postgres service over `railwa
 production database needs no public endpoint. You need access to the Railway project
 (`railway login`, `railway link`); only give that to people who need it (#100). The
 PostgreSQL tools it uses locally run inside the database container, so they needn't be
-installed.
+installed. Their version has to be at least production's: a dump can't be restored
+into an older Postgres. The script checks this first, and tells you when to update the image
+in `docker-compose.yml`.
 
 **What it copies:** everything, but the personal data is replaced with fake data
 (`dev/postgres/anonymise.sql`) before anything is written to your disk. The dump is restored

@@ -87,6 +87,8 @@ local_pg() {
 db_identity="select inet_server_addr()::text || ':' || inet_server_port() || '/' || current_database() || '/' || (select system_identifier from pg_control_system())"
 local_id="$(local_pg psql -XAtqc "$db_identity" </dev/null 2>/dev/null)" \
   || die "could not connect to the local database as '$LOCAL_USER' (does .env match the database?)"
+# The local tools restore the dump, and they read dumps from their own major version or older.
+local_major="$(local_pg psql -XAtqc "select current_setting('server_version_num')::int / 10000" </dev/null)"
 
 # --- remote database ----------------------------------------------------------
 
@@ -103,6 +105,8 @@ if [[ -n "$REMOTE_URL" ]]; then
     || die "could not connect to the remote database"
   [[ "$remote_id" != "$local_id" ]] || die "remote and local point to the same database"
   remote_desc="$(sed -E 's#^[a-z]+://([^@]*@)?([^/?]+)(/[^?]*)?.*#\2\3#' <<<"$REMOTE_URL") (direct)"
+  # Here the local pg_dump dumps the remote server, which works up to its own major version.
+  remote_major="$(remote_pg psql -XAtqc "select current_setting('server_version_num')::int / 10000" </dev/null 2>/dev/null)" || remote_major=""
   dump_remote() { remote_pg pg_dump -Fc --no-owner --no-acl </dev/null; }
 else
   # Railway mode: run pg_dump inside the database service over `railway ssh`.
@@ -156,6 +160,16 @@ else
     die "could not run pg_dump in Railway service '$service' (run 'railway login' / 'railway link', or set RAILWAY_DB_SERVICE)"
   }
   remote_desc="Railway service '$service'${railway_env:+ ($railway_env)} via railway ssh, $(tr -d '\r' <<<"$remote_version" | tail -n1)"
+  # The dump is made by Railway's pg_dump, e.g. "pg_dump (PostgreSQL) 18.1 (Debian ...)".
+  remote_major="$(tr -d '\r' <<<"$remote_version" | sed -nE 's/^pg_dump \(PostgreSQL\) ([0-9]+).*/\1/p' | tail -n1)"
+fi
+
+# Check the versions now, before asking anything: a newer remote fails only after the dump.
+if [[ -z "$remote_major" ]]; then
+  echo "warning: couldn't tell the remote's Postgres version; if the dump fails, compare it with" >&2
+  echo "         the local one ($local_major)." >&2
+elif (( remote_major > local_major )); then
+  die "the remote runs Postgres $remote_major, the local database $local_major, and a dump can't be restored into an older version. Update the image in docker-compose.yml to postgres:$remote_major (a major upgrade needs a new volume: back up first, then 'docker compose down -v')."
 fi
 
 echo "Remote: $remote_desc (read only)"
