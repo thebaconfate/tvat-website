@@ -16,6 +16,11 @@ UPDATE customers SET
   last_name = id::text,
   email = 'customer-' || id || '@example.invalid';
 
+-- Orders: the name given with each order
+UPDATE krambambouli_orders SET
+  first_name = 'Klant',
+  last_name = coalesce(customer_id::text, '');
+
 -- Delivery addresses: street, number and bus go, postal code and city stay.
 -- The app stores "no bus" as '': leave that (and NULL) as it is.
 UPDATE krambambouli_delivery_locations SET

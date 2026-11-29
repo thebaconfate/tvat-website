@@ -58,6 +58,7 @@ dead rows or the write-ahead log of your database volume. (Like anything in memo
 reach swap.)
 
 - customers: names, and emails become `customer-<id>@example.invalid`;
+- orders: the name given with each order;
 - delivery addresses: street, number and bus (postal code and city stay, the delivery fees
   depend on them);
 - users: names, emails become `user-<id>@example.invalid`, and every password becomes
