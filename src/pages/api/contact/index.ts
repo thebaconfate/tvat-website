@@ -1,69 +1,57 @@
 import { contactFormSchema } from "@/lib/domain/contact";
-import sanitizeHtml from "sanitize-html";
 import type { APIContext } from "astro";
 import z4 from "zod/v4";
 import { config } from "@/lib/config";
-import { resend, mailService } from "@/lib/services/mail/mail.service";
+import { resend } from "@/lib/services/mail/mail.service";
 
 /*
  * NOTE: Perhaps add some rate limiting to protect your resend api
  */
 
+// The message is plain text: show it as typed, never as HTML.
+function escapeHtml(text: string) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+// Only the board gets an email. A confirmation to the address the submitter typed would
+// let anyone send mail from our domain to any address, so the page confirms instead.
 export async function POST({ request }: APIContext) {
   try {
     const data = await request.json();
-    const rawForm = contactFormSchema.parse(data);
-    const form = {
-      name: sanitizeHtml(rawForm.name, { allowedTags: [] }),
-      email: rawForm.email,
-      subject: sanitizeHtml(rawForm.subject, { allowedTags: [] }),
-      message: sanitizeHtml(rawForm.message.replace(/\n/g, "<br>")),
-    };
+    const form = contactFormSchema.parse(data);
     const html = `
-        <p><strong>Name:</strong> ${form.name || "N/A"}</p>
-        <p><strong>Email:</strong> ${form.email}</p>
-        <p><strong>Subject:</strong> ${form.subject || "N/A"}</p>
-        <p><strong>Message:</strong></p>
-        <p>${form.message}</p>
-        <hr>`;
-    const tvatHtml = `
         <h2>Contact form submission</h2>
-        ${html}
+        <p><strong>Name:</strong> ${escapeHtml(form.name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(form.email)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(form.subject)}</p>
+        <p><strong>Message:</strong></p>
+        <p>${escapeHtml(form.message).replace(/\r?\n/g, "<br>")}</p>
+        <hr>
         <p><em>Sent from website contact form</em></p>
         `;
+    // Headers get the validated values as they are (plain text, single line). The sender
+    // name is fixed, so a submitter can't pose as someone else in the board's inbox.
     const { error } = await resend.emails.send({
-      from: `${form.name} <contact-form@${config.resend.domain}>`,
-      to: `${config.email}`,
+      from: `Contactformulier <contact-form@${config.resend.domain}>`,
+      to: config.email,
       subject: form.subject,
-      html: tvatHtml,
-      replyTo: `${form.name} <${form.email}>`,
+      html,
+      replyTo: form.email,
     });
-    if (!error) {
-      const submiteeHtml = `
-        <h2>Thank you for submitting the form</h2>
-        <h3>Your form details:</h3>
-        ${html}`;
-      try {
-        const { error } = await resend.emails.send({
-          from: `'t VAT <contact-form@${config.resend.domain}>`,
-          to: `${form.email}`,
-          subject: `CONTACT FORM SUBMISSION`,
-          html: `${submiteeHtml}`,
-          replyTo: config.email,
-        });
-        if (error) console.error(error);
-      } finally {
-        return new Response(null, { status: 200 });
-      }
-    }
-    if (error.statusCode == 429) {
-      mailService.enqueue("contact", form, form.email);
-      return new Response(null, { status: 200 });
-    }
+    if (!error) return new Response(null, { status: 200 });
+
     console.error(error);
+    // Nothing would send a queued message yet (#112), so say it didn't go through: the
+    // form keeps what they typed, and they can try again.
+    const status = error.statusCode === 429 ? 503 : 500;
     return new Response(
       JSON.stringify("Something went wrong with the email server"),
-      { status: 500 },
+      { status },
     );
   } catch (e) {
     console.error(e);

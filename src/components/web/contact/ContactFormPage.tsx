@@ -1,6 +1,6 @@
 import styles from "./ContactFormPage.module.css";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import { contactFormSchema } from "@/lib/domain/contact";
+import { contactFormLimits, contactFormSchema } from "@/lib/domain/contact";
 import { Button } from "@/components/shared/Button";
 import { useState } from "react";
 import Field from "@/components/shared/Field";
@@ -33,7 +33,7 @@ export default function ContactFormPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(value),
         });
-        if (response.ok) setFormState("success");
+        setFormState(response.ok ? "success" : "error");
       } catch (e) {
         setFormState("error");
       }
@@ -95,6 +95,7 @@ export default function ContactFormPage() {
                   <Input
                     id={field.name}
                     type="text"
+                    maxLength={contactFormLimits.name}
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     required
@@ -113,6 +114,7 @@ export default function ContactFormPage() {
                   <Input
                     id={field.name}
                     type="email"
+                    maxLength={contactFormLimits.email}
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     required
@@ -131,7 +133,7 @@ export default function ContactFormPage() {
                   <Input
                     id={field.name}
                     type="text"
-                    maxLength={20}
+                    maxLength={contactFormLimits.subject}
                     className={styles.input}
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
@@ -152,6 +154,7 @@ export default function ContactFormPage() {
                     name="message"
                     className={styles.textarea}
                     rows={5}
+                    maxLength={contactFormLimits.message}
                     required
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}

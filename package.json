@@ -33,7 +33,6 @@
         "react-email": "^6.11.14",
         "react-hook-form": "^7.92.0",
         "resend": "^6.38.1",
-        "sanitize-html": "^2.18.2",
         "sharp": "^0.35.5",
         "vscode-css-languageservice": "^6.3.10",
         "zed": "^0.1.0",
@@ -45,7 +44,6 @@
         "@types/jsonwebtoken": "^9.0.10",
         "@types/node": "^26.6.6",
         "@types/pg": "^8.23.1",
-        "@types/sanitize-html": "^2.16.2",
         "prettier": "^3.10.1",
         "prettier-plugin-astro": "^1.1.2",
         "typescript": "^6.0.3"
