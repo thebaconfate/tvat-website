@@ -8,15 +8,19 @@ export const contactFormLimits = {
   message: 5000,
 } as const;
 
-// Name and subject end up in mail headers, where a line break doesn't belong. A text
-// input can't contain one, so only a script sees this error.
+// Name and subject end up in mail headers, where line breaks and control characters don't
+// belong. \p{Cc} covers every control character (\r, \n, \t, NUL, U+0085, ...); U+2028 and
+// U+2029 are Unicode's own line and paragraph separators. A text input can't contain a
+// line break, so only a script or a paste sees this error.
 const singleLine = (max: number) =>
   z4
     .string()
     .trim()
     .nonempty()
     .max(max)
-    .regex(/^[^\r\n]*$/, { error: "Must be a single line" });
+    .regex(/^[^\p{Cc}\u2028\u2029]*$/u, {
+      error: "Must be a single line, without control characters",
+    });
 
 export const contactFormSchema = z4.object({
   name: singleLine(contactFormLimits.name),
