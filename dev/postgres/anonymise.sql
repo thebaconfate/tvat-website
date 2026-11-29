@@ -1,13 +1,13 @@
 -- Replaces the personal data in a copy of production with fake data (GDPR: data
--- minimisation). scripts/db-pull.sh runs this in the same transaction as the restore, so the
--- real data is never committed to the local database.
+-- minimisation). scripts/db-pull.sh runs this in a temporary database in memory, so the
+-- real data is never written to the local database.
 --
 -- Adding a table or column that holds personal data? Add it here too.
 --
 -- Kept: postal codes and cities (delivery zones and fees depend on them), and everything
 -- that isn't about a person (orders, amounts, products, activities, roles).
 
--- pg_restore's SQL empties the search_path; this runs right after it.
+-- Explicit, so this doesn't depend on the session's search_path.
 SET search_path TO public;
 
 -- Customers: who ordered

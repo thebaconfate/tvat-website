@@ -104,7 +104,7 @@ fi
 env_template() {
   cat <<EOF
 # Local settings, see docs/configuration.md. Never commit this file.
-DB_HOST=localhost
+DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_USER=tvat
 DB_PASSWORD=$1

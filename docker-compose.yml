@@ -3,6 +3,7 @@ services:
     image: postgres:18
     # Only reachable from this machine: after db-pull.sh it holds a copy of production.
     # The container gets only the POSTGRES_* variables below, not the whole .env.
+    # IPv4 only, so connect to 127.0.0.1 (DB_HOST): binding ::1 fails where IPv6 is off.
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:

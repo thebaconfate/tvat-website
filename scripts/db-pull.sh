@@ -2,13 +2,15 @@
 # Pull the remote (production) Postgres database into the local dev database.
 #
 # - The remote is only read (pg_dump); nothing is ever written to it.
+# - The dump is restored into a throwaway Postgres container that keeps its data in memory
+#   (tmpfs), and the personal data is replaced with fake data there
+#   (dev/postgres/anonymise.sql). Only that anonymised copy is written to disk: no temp file,
+#   and no dead rows or WAL in the local volume, hold the real data. Users keep their roles:
+#   log in as user-<id>@example.invalid with the password Dev-password1.
 # - The local database is replaced atomically: if the restore fails, it is left untouched.
-# - Personal data is replaced with fake data (dev/postgres/anonymise.sql) in that same
-#   transaction, so it never lands in the local database. Users keep their roles: log in as
-#   user-<id>@example.invalid with the password Dev-password1.
 # - A backup of the local database is written to .db-backups/ before it is replaced, unless
-#   it holds real personal data (a copy of production you can pull again). Only the 3
-#   newest backups are kept.
+#   it came from a --keep-personal-data pull (a copy of production you can pull again).
+#   After a successful restore, only the 3 newest backups are kept.
 #
 # Remote: by default, pg_dump runs *inside* the Railway Postgres service via `railway ssh`
 # and the dump is streamed back, so the database needs no public endpoint and no
@@ -173,34 +175,54 @@ fi
 
 # --- sync ---------------------------------------------------------------------
 
-tmp_dump="$(mktemp --suffix=.dump)"
-trap 'rm -f "$tmp_dump"' EXIT
+# A comment on the public schema records how the local copy was pulled, so the next run
+# knows whether it holds real personal data (then it isn't backed up).
+marker_anonymised="db-pull: anonymised"
+marker_personal="db-pull: with personal data"
+$KEEP_PERSONAL_DATA && marker="$marker_personal" || marker="$marker_anonymised"
 
-echo "Dumping remote database ..."
-dump_remote > "$tmp_dump"
-# Make sure the archive arrived intact before touching the local database.
-# The dump stays on this machine; the container's tools read it from stdin.
-local_pg pg_restore --list <"$tmp_dump" >/dev/null 2>&1 \
-  || die "remote dump is empty or corrupted; local database left untouched"
+# The throwaway Postgres: same image as the local one, no network, data and /tmp in memory.
+# A run that is killed can leave one behind (its data is still only in memory); remove those
+# first.
+scratch_label="tvat.db-pull.scratch"
+docker ps -aq --filter "label=$scratch_label" | xargs -r docker rm -f >/dev/null
+image="$(docker inspect -f '{{.Config.Image}}' "$(docker compose ps -q database)")"
+scratch="$(docker run -d --rm --label "$scratch_label" --network none \
+  --tmpfs /var/lib/postgresql --tmpfs /tmp \
+  -e POSTGRES_USER=pull -e POSTGRES_DB=pull -e POSTGRES_HOST_AUTH_METHOD=trust \
+  "$image")" || die "could not start a temporary Postgres container"
+trap 'docker rm -f "$scratch" >/dev/null 2>&1 || true' EXIT
+scratch_pg() { docker exec -i -e PGHOST=127.0.0.1 -e PGUSER=pull -e PGDATABASE=pull "$scratch" "$@"; }
 
-# Real personal data: an email in customers or users outside the domains reserved for
-# examples and tests (example.com/.net/.org, .invalid, .test, .example, .localhost).
-# Seed data, anonymised pulls and users made with example addresses have none.
-real_email="email !~* '(@|\\.)(example\\.(com|net|org)|invalid|test|example|localhost)\$'"
-# (Only asked when both tables exist: a query on a missing table fails.)
-has_personal_data="$(local_pg psql -XAtq </dev/null -c \
-  "select to_regclass('public.customers') is not null and to_regclass('public.users') is not null")"
-if [[ "$has_personal_data" == t ]]; then
-  has_personal_data="$(local_pg psql -XAtq </dev/null -c "
-    select exists (select from customers where $real_email)
-        or exists (select from users where $real_email)")"
+# Over TCP: while the image initialises the database, Postgres only listens on its socket.
+for _ in $(seq 1 60); do
+  scratch_pg pg_isready -q </dev/null && break
+  sleep 0.5
+done
+scratch_pg pg_isready -q </dev/null || die "the temporary Postgres container didn't start"
+
+echo "Dumping remote database into a temporary database in memory ..."
+# --exit-on-error: a dump that is cut off or corrupted fails here, before the local
+# database is touched.
+dump_remote | scratch_pg pg_restore --no-owner --no-acl --exit-on-error -d pull \
+  || die "dumping or restoring the remote database failed; local database left untouched"
+
+if ! $KEEP_PERSONAL_DATA; then
+  echo "Replacing personal data ..."
+  scratch_pg psql -X -q -v ON_ERROR_STOP=1 --single-transaction <dev/postgres/anonymise.sql >/dev/null \
+    || die "anonymising failed; local database left untouched"
 fi
+scratch_pg pg_dump -Fc --no-owner --no-acl -f /tmp/pull.dump </dev/null \
+  || die "dumping the temporary database failed; local database left untouched"
+
+current_marker="$(local_pg psql -XAtq </dev/null -c \
+  "select coalesce(obj_description('public'::regnamespace, 'pg_namespace'), '')")"
 
 mkdir -p .db-backups
 backup=""
-if [[ "$has_personal_data" == t ]]; then
-  echo "Not backing up the local database: it holds real personal data (a copy of production"
-  echo "you can pull again), and backups shouldn't spread it."
+if [[ "$current_marker" == "$marker_personal" ]]; then
+  echo "Not backing up the local database: it came from a --keep-personal-data pull (a copy"
+  echo "of production you can pull again), and backups shouldn't spread it."
 else
   backup=".db-backups/local-$(date +%Y%m%d-%H%M%S).dump"
   echo "Backing up local database to $backup ..."
@@ -208,22 +230,30 @@ else
     || { rm -f "$backup"; die "backing up the local database failed; it was left untouched"; }
 fi
 
-# Keep the newest backups only. The names sort by date.
+echo "Restoring into local database ..."
+# One transaction, committed only when the whole dump has been read: if pg_restore fails
+# halfway, psql gets no COMMIT and the server rolls everything back.
+{
+  echo "BEGIN;"
+  echo "SET client_min_messages = warning;"
+  echo "DROP SCHEMA IF EXISTS public CASCADE;"
+  echo "CREATE SCHEMA public;"
+  scratch_pg pg_restore --no-owner --no-acl -f - /tmp/pull.dump </dev/null \
+    && echo "COMMENT ON SCHEMA public IS '$marker';" \
+    && echo "COMMIT;"
+} | local_pg psql -X -q -v ON_ERROR_STOP=1 >/dev/null \
+  || die "restoring into the local database failed; it was left untouched"
+
+# Keep the newest backups only, now that the restore worked. The names sort by date.
 shopt -s nullglob
 backups=(.db-backups/local-*.dump)
 shopt -u nullglob
 if (( ${#backups[@]} > KEEP_BACKUPS )); then
-  rm -f -- "${backups[@]:0:${#backups[@]}-KEEP_BACKUPS}"
+  for old in "${backups[@]:0:${#backups[@]}-KEEP_BACKUPS}"; do
+    echo "Removing old backup $old"
+    rm -f -- "$old"
+  done
 fi
-
-echo "Restoring into local database ..."
-{
-  echo "SET client_min_messages = warning;"
-  echo "DROP SCHEMA IF EXISTS public CASCADE;"
-  echo "CREATE SCHEMA public;"
-  local_pg pg_restore --no-owner --no-acl -f - <"$tmp_dump"
-  $KEEP_PERSONAL_DATA || cat dev/postgres/anonymise.sql
-} | local_pg psql -X -q -v ON_ERROR_STOP=1 --single-transaction >/dev/null
 
 if $KEEP_PERSONAL_DATA; then
   echo "Done. Local '$LOCAL_DB' now mirrors the remote, WITH real personal data."

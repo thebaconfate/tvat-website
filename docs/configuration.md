@@ -6,7 +6,7 @@ are missing.
 
 | Variable          | What it's for                                                     | Local default              |
 | :---------------- | :---------------------------------------------------------------- | :------------------------- |
-| `DB_HOST`         | Database host                                                     | `localhost`                |
+| `DB_HOST`         | Database host: IPv4, Docker doesn't publish the database on `::1` | `127.0.0.1`                |
 | `DB_PORT`         | Database port; also the port Docker exposes the database on       | `5432`                     |
 | `DB_USER`         | Database user, created by Docker on a new volume                  | `tvat`                     |
 | `DB_PASSWORD`     | Database password, set by Docker on a new volume                  | generated                  |
