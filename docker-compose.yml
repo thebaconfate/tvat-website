@@ -1,10 +1,10 @@
 services:
   database:
     image: postgres:18
-    env_file:
-      - .env
+    # Only reachable from this machine: after db-pull.sh it holds a copy of production.
+    # The container gets only the POSTGRES_* variables below, not the whole .env.
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
       # Run in alphabetical order, only when the volume is first created
