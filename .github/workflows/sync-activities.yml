@@ -1,11 +1,12 @@
 name: Sync activities
 
 # Copies 't VAT's activities from the BSK calendar into the database, by calling the
-# site's sync endpoint with SYNC_TOKEN (docs/activities.md). GitHub only runs scheduled
-# workflows from the default branch.
+# site's sync endpoint with SYNC_TOKEN (docs/activities.md). A cron-job.org job calls the
+# same endpoint, in case GitHub skips a run (docs/deployment.md). GitHub only runs
+# scheduled workflows from the default branch.
 on:
   schedule:
-    # Every hour at :17, not :00: GitHub delays more scheduled runs at the top of the hour.
+    # Every hour at :23, not :00: GitHub delays more scheduled runs at the top of the hour.
     - cron: "23 * * * *"
   workflow_dispatch:
 
