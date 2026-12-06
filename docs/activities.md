@@ -10,7 +10,8 @@ The site copies 't VAT's activities into its own `activities` table and shows th
   no login ([BSK API docs](https://www.bsk.brussels/api/docs)). It returns all of our
   activities at once.
 - **When:** whenever `POST /api/activities/sync` is called with `SYNC_TOKEN` in the
-  `x-sync-token` header. The **Sync activities** workflow does that every hour
+  `x-sync-token` header. Two schedulers do that, so one missing a run doesn't matter: a job
+  on cron-job.org and the **Sync activities** workflow on GitHub, which runs every hour
   ([deployment.md](deployment.md)). It returns what changed. To sync right away, run that
   workflow from the Actions tab (or `gh workflow run sync-activities.yml`), or:
 
