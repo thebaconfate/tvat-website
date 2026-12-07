@@ -8,12 +8,13 @@
 #   3. pnpm install --frozen-lockfile
 #   4. The local database (Docker). A new one gets the schema and development data from
 #      dev/postgres/; then the migrations in migrations/ are applied (pnpm db:migrate).
-#   5. Optionally a copy of the production data (scripts/db-pull.sh, needs Railway access),
-#      followed by the migrations it doesn't have yet.
+#   5. Optionally a copy of the production data with the personal data replaced
+#      (scripts/db-pull.sh, needs Railway access), followed by the migrations it doesn't
+#      have yet.
 #
 # Usage: scripts/setup.sh [--yes] [--pull]
 #   --yes    don't ask anything (no production copy unless --pull is given too)
-#   --pull   copy the production data into the local database
+#   --pull   copy the production data into the local database (anonymised)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -103,7 +104,7 @@ fi
 env_template() {
   cat <<EOF
 # Local settings, see docs/configuration.md. Never commit this file.
-DB_HOST=localhost
+DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_USER=tvat
 DB_PASSWORD=$1
@@ -159,6 +160,11 @@ if [[ -f .env ]]; then
     info "exists, but lacks: ${missing_keys[*]} (see docs/configuration.md)"
   else
     info "exists and has every key the site needs"
+  fi
+  # The database is published on 127.0.0.1 only. A client that resolves localhost to ::1
+  # first and doesn't fall back to IPv4 can't connect.
+  if [[ "$(env_get DB_HOST)" == localhost ]]; then
+    info "DB_HOST=localhost: set it to 127.0.0.1, the database only listens on IPv4"
   fi
 else
   env_template "$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')" > .env
@@ -221,7 +227,7 @@ info "ready on localhost:${DB_PORT:-$(env_get DB_PORT)}: $(db_query "select coun
 # --- 5. Production data (optional) ----------------------------------------------
 
 if $PULL || { command -v railway >/dev/null 2>&1 &&
-  ask "Replace the local data with a copy of production (needs access to the Railway project)?" n; }; then
+  ask "Replace the local data with an anonymised copy of production (needs access to the Railway project)?" n; }; then
   step "Production data"
   scripts/db-pull.sh --yes
   info "applying migrations production doesn't have yet ..."
