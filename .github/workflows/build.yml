@@ -16,7 +16,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse merging test into main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'test'
+        run: |
+          echo "::error::test is never merged into main. Open the PR from the feature branch instead (docs/deployment.md)."
+          exit 1
+
       - uses: actions/checkout@v7
+
+      - name: Refuse migrations that are not on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test'
+        run: |
+          git fetch --quiet --depth=1 origin main
+          extra="$(comm -13 <(git ls-tree origin/main migrations/ | sort) <(git ls-tree HEAD migrations/ | sort))"
+          if [ -n "$extra" ]; then
+            echo "::error::test has migrations that are not on main, or differ from main's copy. Merge the migration into main first (docs/deployment.md)."
+            echo "$extra" | cut -f2
+            exit 1
+          fi
+
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
