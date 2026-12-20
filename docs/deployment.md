@@ -23,6 +23,29 @@ deploys only come from this workflow, so a deploy always waits for a passing bui
 the branch that was pushed, so `test` needs a `build.yml` that lists `test`. Bring `test` up
 to date with `main` (merge or reset it) before using it.
 
+## Branches: main and test
+
+`test` is `main` plus whatever is being tried out. Work goes from a feature branch to `test`
+and, separately, from the feature branch to `main`; `main` is merged into `test`, never the
+other way around.
+
+1. Branch from `main`. Test a migration locally first (`pnpm db:migrate`, see
+   [database.md](database.md)).
+2. A migration goes to `main` on its own, in a PR before the feature that needs it. It has to
+   work with the code that is running anyway, so production is unaffected until the feature
+   ships.
+3. Merge `main` into `test`, then the feature branch, and push: test deploys it.
+4. Open the PR from the feature branch to `main`, and merge `main` into `test` afterwards.
+
+When `test` holds work that won't reach `main`, reset it: `git push --force origin main:test`.
+
+Build enforces two of these rules, and a red Build blocks both the merge into `main` (it is a
+required check) and the deploy:
+
+- A PR from `test` into `main` fails.
+- A push to `test` fails when `migrations/` has a file that isn't on `main`, or differs from
+  `main`'s copy. So the test database only gets migrations that production already has.
+
 ## Database migrations
 
 The site's Railway service has `pnpm db:migrate` as its **pre-deploy command** (Settings →
