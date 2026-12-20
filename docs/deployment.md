@@ -45,7 +45,8 @@ whoever merged into `main`, and comments on it while the conflict lasts. Merge `
 `test` by hand (or reset `test`) to resolve it; the next automatic merge closes the issue. This
 merge is pushed with the workflow's own token, which doesn't start Build, so the job deploys
 test itself. Railway's build of the `Dockerfile` runs `pnpm build`, so a merge that doesn't
-build still doesn't go live.
+build still doesn't go live. If the test deploy fails after the merge, re-run the job once the
+cause is fixed: on a re-run it deploys `test` even though there is nothing new to merge.
 
 When `test` holds work that won't reach `main`, reset it: `git push --force origin main:test`.
 

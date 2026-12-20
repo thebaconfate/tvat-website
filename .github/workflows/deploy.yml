@@ -65,6 +65,9 @@ jobs:
             201 | 204)
               if [ "$status" = 201 ]; then
                 echo "sha=$(jq -r .sha "$RUNNER_TEMP/merge.json")" >> "$GITHUB_OUTPUT"
+              elif [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+                echo "test already has everything from main; re-run, so deploying test anyway"
+                echo "sha=$(gh api "repos/$GH_REPO/commits/test" --jq .sha)" >> "$GITHUB_OUTPUT"
               else
                 echo "test already has everything from main"
               fi
