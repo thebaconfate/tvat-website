@@ -23,6 +23,39 @@ deploys only come from this workflow, so a deploy always waits for a passing bui
 the branch that was pushed, so `test` needs a `build.yml` that lists `test`. Bring `test` up
 to date with `main` (merge or reset it) before using it.
 
+## Branches: main and test
+
+`test` is `main` plus whatever is being tried out. Work goes from a feature branch to `test`
+and, separately, from the feature branch to `main`; `main` is merged into `test`, never the
+other way around.
+
+1. Branch from `main`. Test a migration locally first (`pnpm db:migrate`, see
+   [database.md](database.md)).
+2. A migration goes to `main` on its own, in a PR before the feature that needs it. It has to
+   work with the code that is running anyway, so production is unaffected until the feature
+   ships.
+3. Pull `test`, merge the feature branch into it, and push: test deploys it.
+4. Open the PR from the feature branch to `main`.
+
+After every successful production deploy, **Deploy to railway** merges `main` into `test` and
+deploys test (its `sync-test` job). So `test` moves on by itself: pull it before merging into
+it. When `main` and `test` conflict, nothing is merged or deployed; the job opens an issue
+labelled `test-sync`, assigned to whoever has commits on `test` that aren't on `main` and
+whoever merged into `main`, and comments on it while the conflict lasts. Merge `main` into
+`test` by hand (or reset `test`) to resolve it; the next automatic merge closes the issue. This
+merge is pushed with the workflow's own token, which doesn't start Build, so the job deploys
+test itself. Railway's build of the `Dockerfile` runs `pnpm build`, so a merge that doesn't
+build still doesn't go live.
+
+When `test` holds work that won't reach `main`, reset it: `git push --force origin main:test`.
+
+Build enforces two of these rules, and a red Build blocks both the merge into `main` (it is a
+required check) and the deploy:
+
+- A PR from `test` into `main` fails.
+- A push to `test` fails when `migrations/` has a file that isn't on `main`, or differs from
+  `main`'s copy. So the test database only gets migrations that production already has.
+
 ## Database migrations
 
 The site's Railway service has `pnpm db:migrate` as its **pre-deploy command** (Settings →
