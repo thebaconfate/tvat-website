@@ -1,9 +1,6 @@
-# Version updates: Dependabot opens PRs when newer versions are released.
-# Security alerts and security updates are separate repo settings (both on).
 version: 2
 updates:
-  # Actions are referenced by major tag (actions/checkout@v7), which already
-  # picks up minor and patch releases, so these PRs are for new majors.
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -12,9 +9,6 @@ updates:
       actions:
         patterns: ["*"]
 
-  # pnpm (package.json + pnpm-lock.yaml). One PR for all minor and patch
-  # updates, a separate PR per major. The cooldown matches minimumReleaseAge
-  # in pnpm-workspace.yaml: versions younger than 7 days wouldn't install.
   - package-ecosystem: npm
     directory: /
     schedule:
