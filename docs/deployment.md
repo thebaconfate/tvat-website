@@ -34,8 +34,18 @@ other way around.
 2. A migration goes to `main` on its own, in a PR before the feature that needs it. It has to
    work with the code that is running anyway, so production is unaffected until the feature
    ships.
-3. Merge `main` into `test`, then the feature branch, and push: test deploys it.
-4. Open the PR from the feature branch to `main`, and merge `main` into `test` afterwards.
+3. Pull `test`, merge the feature branch into it, and push: test deploys it.
+4. Open the PR from the feature branch to `main`.
+
+After every successful production deploy, **Deploy to railway** merges `main` into `test` and
+deploys test (its `sync-test` job). So `test` moves on by itself: pull it before merging into
+it. When `main` and `test` conflict, nothing is merged or deployed; the job opens an issue
+labelled `test-sync`, assigned to whoever has commits on `test` that aren't on `main` and
+whoever merged into `main`, and comments on it while the conflict lasts. Merge `main` into
+`test` by hand (or reset `test`) to resolve it; the next automatic merge closes the issue. This
+merge is pushed with the workflow's own token, which doesn't start Build, so the job deploys
+test itself. Railway's build of the `Dockerfile` runs `pnpm build`, so a merge that doesn't
+build still doesn't go live.
 
 When `test` holds work that won't reach `main`, reset it: `git push --force origin main:test`.
 
