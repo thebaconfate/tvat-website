@@ -35,3 +35,78 @@ jobs:
         run: railway up --ci --service ${{ secrets.SERVICE_NAME }}
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+  sync-test:
+    needs: deploy
+    if: github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    environment: test
+    concurrency:
+      group: deploy-test
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MERGED_BY: ${{ github.event.workflow_run.actor.login }}
+    steps:
+      - name: Merge main into test
+        id: merge
+        run: |
+          gh label create test-sync --force --color FBCA04 --description "main can't be merged into test automatically" >/dev/null
+          issue="$(gh issue list --label test-sync --state open --json number --jq '.[0].number // empty')"
+          status="$(curl -sS -o "$RUNNER_TEMP/merge.json" -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPO/merges" \
+            -d '{"base": "test", "head": "main", "commit_message": "Merge main into test"}')"
+          case "$status" in
+            201 | 204)
+              if [ "$status" = 201 ]; then
+                echo "sha=$(jq -r .sha "$RUNNER_TEMP/merge.json")" >> "$GITHUB_OUTPUT"
+              else
+                echo "test already has everything from main"
+              fi
+              if [ -n "$issue" ]; then
+                gh issue close "$issue" --comment "main was merged into test automatically again."
+              fi
+              ;;
+            409)
+              people="$({
+                gh api "repos/$GH_REPO/compare/main...test" --jq '.commits[].author.login // empty'
+                echo "$MERGED_BY"
+              } | grep -v '\[bot\]$' | sort -u | paste -sd, -)"
+              mentions="$(tr ',' '\n' <<<"$people" | sed '/^$/d; s/^/@/' | paste -sd' ' -)"
+              msg="main can't be merged into test automatically: they conflict. ${mentions:+$mentions: }merge main into test by hand and resolve the conflict, or reset test (docs/deployment.md)."
+              title="main can't be merged into test automatically"
+              if [ -n "$issue" ]; then
+                gh issue comment "$issue" --body "$msg"
+              else
+                gh issue create --title "$title" --body "$msg" --label test-sync ${people:+--assignee "$people"} ||
+                  gh issue create --title "$title" --body "$msg" --label test-sync
+              fi
+              ;;
+            *)
+              echo "::error::Merging main into test failed with HTTP $status"
+              cat "$RUNNER_TEMP/merge.json"
+              exit 1
+              ;;
+          esac
+
+      - uses: actions/checkout@v7
+        if: steps.merge.outputs.sha != ''
+        with:
+          ref: ${{ steps.merge.outputs.sha }}
+
+      - name: Install Railway CLI
+        if: steps.merge.outputs.sha != ''
+        run: |
+          bash <(curl -fsSL railway.com/install.sh) -y
+          echo "$HOME/.railway/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy test
+        if: steps.merge.outputs.sha != ''
+        run: railway up --ci --service ${{ secrets.SERVICE_NAME }}
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
