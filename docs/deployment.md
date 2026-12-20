@@ -1,9 +1,27 @@
 # Deployment
 
-Pushing to `main` deploys to production. The **Build** workflow
+Pushing to `main` deploys to production; pushing to `test` deploys to the Railway test
+environment, which runs on a copy of the production database. The **Build** workflow
 (`.github/workflows/build.yml`) type-checks and builds every pull request and every push to
-`main`. After a successful build of `main`, **Deploy to railway** (`deploy.yml`) runs
-`railway up`, and Railway builds the `Dockerfile` and deploys it.
+`main` or `test`. After a successful build of either branch, **Deploy to railway**
+(`deploy.yml`) runs `railway up`, and Railway builds the `Dockerfile` and deploys it.
+
+Which Railway environment `railway up` deploys to depends on the token: a Railway project
+token belongs to one environment. The deploy job picks the GitHub environment from the
+branch (`main` → `production`, `test` → `test`), and each GitHub environment holds its own
+secrets:
+
+- `RAILWAY_TOKEN`: a project token for that Railway environment (Railway: project settings →
+  Tokens)
+- `SERVICE_NAME`: the site's service in Railway
+
+Set them with `gh secret set RAILWAY_TOKEN --env test` (and the same for
+`SERVICE_NAME`). Neither Railway environment has a GitHub source connected to the service:
+deploys only come from this workflow, so a deploy always waits for a passing build.
+
+`deploy.yml` runs on `workflow_run`, so GitHub uses the copy on `main`; `build.yml` runs from
+the branch that was pushed, so `test` needs a `build.yml` that lists `test`. Bring `test` up
+to date with `main` (merge or reset it) before using it.
 
 ## Database migrations
 
@@ -11,7 +29,10 @@ The site's Railway service has `pnpm db:migrate` as its **pre-deploy command** (
 Deploy). Railway runs it in the new image before that version goes live, with the same
 variables as the site; if it fails, the deploy stops and the running version stays up. The
 image contains `migrations/` and `scripts/migrate.ts` for this (see the `Dockerfile`), and
-starts the server with `CMD`, which the pre-deploy command replaces.
+starts the server with `CMD`, which the pre-deploy command replaces. Each Railway environment
+has its own variables, so in the test environment the migrations run against the test
+database. After copying production into the test database again, the next `test` deploy
+reapplies any migrations that are on `test` but not yet on `main`.
 
 How migrations work: [database.md](database.md).
 
