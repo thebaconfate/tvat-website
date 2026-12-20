@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# main deploys to production, test to the testing environment. The GitHub environment holds
+# main deploys to production, test to the test environment. The GitHub environment holds
 # that Railway environment's RAILWAY_TOKEN and SERVICE_NAME; a Railway project token only
 # deploys to its own environment, so the token decides where `railway up` goes.
 concurrency:
@@ -22,7 +22,7 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
-    environment: ${{ github.event.workflow_run.head_branch == 'main' && 'production' || 'testing' }}
+    environment: ${{ github.event.workflow_run.head_branch == 'main' && 'production' || 'test' }}
     steps:
       - name: checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
