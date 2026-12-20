@@ -1,9 +1,5 @@
 name: Sync activities
 
-# Copies 't VAT's activities from the BSK calendar into the database, by calling the
-# site's sync endpoint with SYNC_TOKEN (docs/activities.md). A cron-job.org job calls the
-# same endpoint, in case GitHub skips a run (docs/deployment.md). GitHub only runs
-# scheduled workflows from the default branch.
 on:
   schedule:
     # Every hour at :23, not :00: GitHub delays more scheduled runs at the top of the hour.
@@ -21,8 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The retries are for a sleeping (serverless) site: Railway says the first request
-      # to it may get a 502 while it wakes up.
       - name: Sync
         run: >-
           curl -fsS --retry 3 --retry-delay 15 --retry-all-errors
