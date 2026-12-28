@@ -1,5 +1,8 @@
 import bcrypt from "bcrypt";
 
+/** How long a login lasts, for both the token and its cookie. */
+export const SESSION_SECONDS = 12 * 60 * 60;
+
 export async function hashPassword(password: string): Promise<string> {
   const saltRounds = 12;
   return bcrypt.hash(password, saltRounds);
@@ -25,7 +28,7 @@ export function getAuthToken(headers: Headers) {
 export function setJwtCookie(token: string, headers: Headers = new Headers()) {
   headers.set(
     "Set-Cookie",
-    `Authorization=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=3600`,
+    `Authorization=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_SECONDS}`,
   );
   return headers;
 }

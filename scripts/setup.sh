@@ -3,7 +3,7 @@
 #
 #   1. Tools: Node 26, pnpm and Docker (with compose). With mise installed, mise installs the
 #      versions pinned in mise.toml; without it, the script checks what's there.
-#   2. .env: created with local defaults and a generated database password, or checked for
+#   2. .env: created with local defaults and generated secrets, or checked for
 #      keys that are missing. docs/configuration.md explains every variable.
 #   3. pnpm install --frozen-lockfile
 #   4. The local database (Docker). A new one gets the schema and development data from
@@ -114,6 +114,7 @@ VATMAIL=dev@example.com
 IBAN=BE00 0000 0000 0000
 BIC=GEBABEBB
 ACCOUNTHOLDER="'t VAT"
+JWT_SECRET=$2
 BOOTSTRAP_TOKEN=
 SYNC_TOKEN=
 EOF
@@ -149,20 +150,22 @@ fill_from_github_variables() {
   fi
 }
 
+random_hex() { head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+
 step ".env"
 if [[ -f .env ]]; then
   missing_keys=()
   while IFS= read -r key; do
     grep -qE "^${key}=" .env || missing_keys+=("$key")
-  done < <(env_template x | grep -oE '^[A-Z_]+=' | tr -d '=')
+  done < <(env_template x x | grep -oE '^[A-Z_]+=' | tr -d '=')
   if ((${#missing_keys[@]})); then
     info "exists, but lacks: ${missing_keys[*]} (see docs/configuration.md)"
   else
     info "exists and has every key the site needs"
   fi
 else
-  env_template "$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')" > .env
-  info "created with local defaults and a generated database password"
+  env_template "$(random_hex 18)" "$(random_hex 64)" > .env
+  info "created with local defaults, and a generated database password and JWT secret"
   fill_from_github_variables
 fi
 for key in DB_USER DB_PASSWORD DB_DATABASE; do

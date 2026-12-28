@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import { randomBytes } from "node:crypto";
 import type { PoolConfig } from "pg";
 
 dotenv.config({ quiet: true });
@@ -14,11 +15,16 @@ type PaymentConfig = {
   accountHolder: string;
 };
 
+type AuthConfig = {
+  jwtSecret: string;
+};
+
 type Config = {
   database: PoolConfig;
   resend: ResendConfig;
   email: string;
   payment: PaymentConfig;
+  auth: AuthConfig;
 };
 
 export function getEnv(
@@ -51,5 +57,12 @@ export const config: Config = {
     iban: getEnv("IBAN"),
     bic: getEnv("BIC"),
     accountHolder: getEnv("ACCOUNTHOLDER"),
+  },
+  auth: {
+    // Required in production. In development, a random one only logs you out on a restart.
+    jwtSecret: getEnv(
+      "JWT_SECRET",
+      import.meta.env.DEV ? randomBytes(64).toString("hex") : undefined,
+    ),
   },
 };

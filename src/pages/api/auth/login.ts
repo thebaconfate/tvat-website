@@ -1,5 +1,5 @@
 import { credentialsSchema } from "@/lib/domain/auth";
-import { authService } from "@/lib/services/auth";
+import { authService, SESSION_SECONDS } from "@/lib/services/auth";
 import type { APIContext } from "astro";
 
 export async function POST({ request, cookies }: APIContext) {
@@ -17,7 +17,7 @@ export async function POST({ request, cookies }: APIContext) {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
-      maxAge: 3600,
+      maxAge: SESSION_SECONDS,
     });
     return new Response(null, { status: 200 });
   } catch (e: any) {
