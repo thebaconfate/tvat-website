@@ -6,7 +6,6 @@ import {
 } from "pg";
 import { config } from "../config";
 
-/** How long to keep trying to reach the database, which may be asleep (serverless). */
 const CONNECT_DEADLINE_MS = 30_000;
 const FIRST_RETRY_DELAY_MS = 500;
 const MAX_RETRY_DELAY_MS = 4_000;
@@ -41,10 +40,6 @@ class Database {
     });
   }
 
-  /**
-   * Gets a client, waiting for a sleeping database to wake up. Retrying is safe here
-   * because no query has been sent yet.
-   */
   private async connect(): Promise<PoolClient> {
     const deadline = Date.now() + CONNECT_DEADLINE_MS;
     let delay = FIRST_RETRY_DELAY_MS;
@@ -63,16 +58,10 @@ class Database {
     }
   }
 
-  /**
-   * Runs `work` once with a client of its own. Only connecting is retried: when a
-   * connection breaks later on, a write may already have been committed.
-   */
   private async withClient<T>(
     work: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
     const client = await this.connect();
-    // A client in use has no error listener of its own, so without this a dropped
-    // connection would crash the process.
     let connectionError: Error | undefined;
     const onError = (error: Error) => {
       connectionError = error;
@@ -82,7 +71,7 @@ class Database {
       return await work(client);
     } finally {
       client.off("error", onError);
-      client.release(connectionError); // with an error, the pool discards the client
+      client.release(connectionError);
     }
   }
 
