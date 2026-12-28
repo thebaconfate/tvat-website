@@ -2,8 +2,8 @@
 
 Pushing to `main` deploys to production; pushing to `test` deploys to the Railway test
 environment, which runs on a copy of the production database. The **Build** workflow
-(`.github/workflows/build.yml`) type-checks and builds every pull request and every push to
-`main` or `test`. After a successful build of either branch, **Deploy to railway**
+(`.github/workflows/build.yml`) tests ([testing.md](testing.md)), type-checks and builds every
+pull request and every push to `main` or `test`. After a successful build of either branch, **Deploy to railway**
 (`deploy.yml`) runs `railway up`, and Railway builds the `Dockerfile` and deploys it.
 
 Which Railway environment `railway up` deploys to depends on the token: a Railway project

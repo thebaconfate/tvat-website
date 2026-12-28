@@ -41,6 +41,8 @@ section, [create the first user](docs/first-user.md).
 | `scripts/setup.sh`     | Set up the project for local development                      |
 | `pnpm dev`             | Start the dev server at `localhost:4321`                      |
 | `pnpm build`           | Type-check (`astro check`) and build into `./dist/`           |
+| `pnpm test`            | Run the tests; needs the local database running               |
+| `pnpm test:unit`       | Run only the tests that don't need a database                 |
 | `pnpm preview`         | Serve the production build locally                            |
 | `pnpm email:dev`       | Preview the email templates (`emails/`)                       |
 | `pnpm db:migrate`      | Apply the database migrations the database doesn't have yet   |
@@ -51,6 +53,7 @@ section, [create the first user](docs/first-user.md).
 
 - [Configuration](docs/configuration.md): the `.env` variables, and where the real values live
 - [Database](docs/database.md): the local database, migrations, copying production
+- [Tests](docs/testing.md): how the tests work, and how to add one
 - [Activities](docs/activities.md): the sync with the BSK calendar
 - [Creating the first user](docs/first-user.md): the first admin account
 - [Deployment](docs/deployment.md): how `main` reaches production, and its migrations

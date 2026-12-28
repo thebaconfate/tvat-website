@@ -15,6 +15,21 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # For the tests: an empty Postgres, gone again when the job ends. They create their own
+    # database in it (tests/support/create-database.ts).
+    services:
+      postgres:
+        image: postgres:18 # same as docker-compose.yml
+        env:
+          POSTGRES_USER: tvat
+          POSTGRES_PASSWORD: tvat
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tvat"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
     steps:
       - name: Refuse merging test into main
         if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'test'
@@ -42,4 +57,5 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       - run: pnpm build

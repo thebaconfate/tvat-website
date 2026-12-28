@@ -11,6 +11,9 @@
         "astro": "astro",
         "email:dev": "email dev",
         "db:pull": "scripts/db-pull.sh",
+        "test": "vitest run",
+        "test:unit": "vitest run --project unit",
+        "test:watch": "vitest",
         "db:migrate": "node --env-file-if-exists=.env scripts/migrate.ts"
     },
     "dependencies": {
@@ -48,6 +51,7 @@
         "@types/sanitize-html": "^2.16.2",
         "prettier": "^3.10.3",
         "prettier-plugin-astro": "^1.1.2",
-        "typescript": "^6.0.3"
+        "typescript": "^6.0.3",
+        "vitest": "^5.1.2"
     }
 }
