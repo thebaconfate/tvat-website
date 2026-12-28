@@ -8,7 +8,7 @@
 // and never change a file once it has run anywhere: add a new one instead.
 //
 // Connects with DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_DATABASE, like the site. A
-// database that is asleep (Railway app sleeping) wakes up on the first connection attempt but
+// database that is asleep wakes up on the first connection attempt but
 // takes a few seconds to accept it, so connecting is retried for up to a minute.
 // Runs on Node's built-in TypeScript support, so it may only use erasable syntax.
 import { readdir, readFile } from "node:fs/promises";
@@ -20,6 +20,7 @@ const MIGRATIONS_DIR = path.join(import.meta.dirname, "..", "migrations");
 const LOCK_ID = 7_202_611;
 const CONNECT_FOR_MS = 60_000;
 const RETRY_AFTER_MS = 3_000;
+
 // Network errors while the server is unreachable, and 57P03: "the database system is starting up".
 const RETRYABLE = new Set([
   "ETIMEDOUT",
