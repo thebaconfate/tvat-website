@@ -56,8 +56,11 @@ class AuthService {
     // out which email exists by timing the response time of the combined query.
     // By using two separate queries the response time is the baseline of the
     // heaviest query.
-    const userPromise = this.userService.getUserByEmail(email);
-    const deletePromises = Promise.all([
+    //
+    // The deletes have to finish before the new token is inserted, or a slow delete
+    // removes the new token along with the old ones.
+    const [user] = await Promise.all([
+      this.userService.getUserByEmail(email),
       database.query(
         `
         DELETE FROM password_recovery_tokens prt
@@ -73,11 +76,7 @@ class AuthService {
       `,
       ),
     ]);
-    const user = await userPromise;
-    if (!user) {
-      await deletePromises;
-      return;
-    }
+    if (!user) return;
     const token = randomBytes(32).toString("base64url");
     const hashedToken = createHash("sha256").update(token).digest("base64url");
     const createdAt = new Date();
@@ -86,7 +85,6 @@ class AuthService {
     resetURL.searchParams.append("token", token);
     try {
       await Promise.all([
-        deletePromises,
         database.query(
           `
         INSERT INTO password_recovery_tokens (user_id, token_hash, created_at, expires_at) VALUES
