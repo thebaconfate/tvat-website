@@ -66,23 +66,24 @@ class Database {
   /**
    * Runs `work` once with a client of its own. Only connecting is retried: when a
    * connection breaks later on, a write may already have been committed.
+   * `discard` keeps the client from being used again.
    */
   private async withClient<T>(
-    work: (client: PoolClient) => Promise<T>,
+    work: (client: PoolClient, discard: (error: Error) => void) => Promise<T>,
   ): Promise<T> {
     const client = await this.connect();
     // A client in use has no error listener of its own, so without this a dropped
     // connection would crash the process.
-    let connectionError: Error | undefined;
-    const onError = (error: Error) => {
-      connectionError = error;
+    let discardReason: Error | undefined;
+    const discard = (error: Error) => {
+      discardReason = error;
     };
-    client.on("error", onError);
+    client.on("error", discard);
     try {
-      return await work(client);
+      return await work(client, discard);
     } finally {
-      client.off("error", onError);
-      client.release(connectionError); // with an error, the pool discards the client
+      client.off("error", discard);
+      client.release(discardReason); // with an error, the pool discards the client
     }
   }
 
@@ -93,17 +94,24 @@ class Database {
     return this.withClient((client) => client.query<T>(sql, params));
   }
 
+  /** Use transactional() (./transaction) instead, so that repositories take part. */
   public async withTransaction<T>(
     transaction: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
-    return this.withClient(async (client) => {
+    return this.withClient(async (client, discard) => {
       try {
         await client.query("BEGIN");
         const result = await transaction(client);
         await client.query("COMMIT");
         return result;
       } catch (e) {
-        await client.query("ROLLBACK");
+        try {
+          await client.query("ROLLBACK");
+        } catch (rollbackError) {
+          // Log it instead of throwing it, so the error that caused the rollback isn't lost.
+          console.error("ROLLBACK failed:", rollbackError);
+          discard(rollbackError as Error);
+        }
         throw e;
       }
     });

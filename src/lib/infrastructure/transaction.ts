@@ -2,29 +2,31 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { PoolClient } from "pg";
 import { database } from "./database";
 
-// Stores the active transactional PoolClient for the current async execution chain
-export const transactionStorage = new AsyncLocalStorage<PoolClient>();
+// The client of the transaction that the current async call chain runs in. Not exported,
+// so only transactional() can set it.
+const storage = new AsyncLocalStorage<PoolClient>();
 
-export function Transactional<This, Args extends any[], Return>(
-  originalMethod: (this: This, ...args: Args) => Promise<Return>,
-  _context: ClassMethodDecoratorContext<
-    This,
-    (this: This, ...args: Args) => Promise<Return>
-  >,
-) {
-  return async function (this: This, ...args: Args): Promise<Return> {
-    const activeClient = transactionStorage.getStore();
+export function currentTransaction(): PoolClient | undefined {
+  return storage.getStore();
+}
 
-    // 1. Re-use existing transaction if already inside one
-    if (activeClient) {
-      return originalMethod.apply(this, args);
-    }
-
-    // 2. Otherwise start a new transaction
-    return database.withTransaction<Return>(async (client: PoolClient) => {
-      return transactionStorage.run(client, async () => {
-        return originalMethod.apply(this, args);
-      });
-    });
-  };
+/**
+ * Runs `work` in a transaction: commits when it resolves, rolls back when it throws.
+ *
+ *   const order = await transactional(async () => {
+ *     await this.repository.first();
+ *     return this.repository.second();
+ *   });
+ *
+ * - Only queries through a repository's `this.db` take part. `database.query` runs
+ *   outside the transaction, also when it's called inside `work`.
+ * - Await every query in `work`: the transaction ends when its promise settles.
+ * - Don't send emails or call other services in `work`, since those can't be rolled
+ *   back. Do that after transactional() returns.
+ * - A nested call joins the outer transaction. Don't catch an error from it and carry
+ *   on: Postgres has aborted the whole transaction by then, so later queries fail.
+ */
+export async function transactional<T>(work: () => Promise<T>): Promise<T> {
+  if (storage.getStore()) return work();
+  return database.withTransaction((client) => storage.run(client, work));
 }
