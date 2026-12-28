@@ -38,9 +38,6 @@ export const config: Config = {
     user: getEnv("DB_USER"),
     password: getEnv("DB_PASSWORD"),
     database: getEnv("DB_DATABASE"),
-    max: 10,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 2_000,
   },
   resend: {
     apiKey: getEnv("RESEND_API_KEY"),
