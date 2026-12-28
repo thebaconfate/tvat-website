@@ -6,40 +6,20 @@ import {
 } from "pg";
 import { config } from "../config";
 
-const RETRYABLE_ERRORS = new Set([
-  "ECONNREFUSED",
-  "ECONNRESET",
-  "ETIMEDOUT",
-  "EPIPE",
-  "57P01", // PostgreSQL: admin shutdown
-  "57P03", // PostgreSQL: THE DATABASE SYSTEM IS STARTING UP
-  "08006", // PostgreSQL: connection failure
-  "08001", // PostgreSQL: unable to connect
-  "08004", // PostgreSQL: rejected connection
+const CONNECT_DEADLINE_MS = 30_000;
+const FIRST_RETRY_DELAY_MS = 500;
+const MAX_RETRY_DELAY_MS = 4_000;
+
+/** Connection errors that waiting can't fix. */
+const PERMANENT_CONNECT_ERRORS = new Set([
+  "28P01", // wrong password
+  "28000", // this user may not connect
+  "3D000", // the database doesn't exist
 ]);
 
-function isRetryable(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  const pgError = error as Error & { code?: string };
-  return (
-    RETRYABLE_ERRORS.has(pgError.code ?? "") ||
-    RETRYABLE_ERRORS.has((pgError as NodeJS.ErrnoException).code ?? "")
-  );
-}
-
-async function withRetry<T>(
-  operation: () => Promise<T>,
-  retries = 5,
-  delayMs = 500,
-  backoffMultiplier = 2,
-) {
-  try {
-    return await operation();
-  } catch (error) {
-    if (retries <= 0 || !isRetryable(error)) throw error;
-    await new Promise((r) => setTimeout(r, delayMs));
-    return withRetry(operation, retries - 1, delayMs * backoffMultiplier);
-  }
+function isPermanent(error: unknown): boolean {
+  const code = (error as { code?: string } | null)?.code;
+  return code !== undefined && PERMANENT_CONNECT_ERRORS.has(code);
 }
 
 class Database {
@@ -49,8 +29,10 @@ class Database {
     this.pool = new Pool({
       ...config.database,
       max: 5,
+      // Open connections keep a serverless database awake, so close idle ones quickly.
       idleTimeoutMillis: 10_000,
-      connectionTimeoutMillis: 10_000,
+      // Per attempt; connect() makes several.
+      connectionTimeoutMillis: 5_000,
     });
 
     this.pool.on("error", (err) => {
@@ -58,18 +40,52 @@ class Database {
     });
   }
 
+  private async connect(): Promise<PoolClient> {
+    const deadline = Date.now() + CONNECT_DEADLINE_MS;
+    let delay = FIRST_RETRY_DELAY_MS;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.pool.connect();
+      } catch (error) {
+        if (isPermanent(error) || Date.now() + delay >= deadline) throw error;
+        console.warn(
+          `Database not reachable (attempt ${attempt}), retrying in ${delay} ms:`,
+          error instanceof Error ? error.message : error,
+        );
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        delay = Math.min(delay * 2, MAX_RETRY_DELAY_MS);
+      }
+    }
+  }
+
+  private async withClient<T>(
+    work: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    const client = await this.connect();
+    let connectionError: Error | undefined;
+    const onError = (error: Error) => {
+      connectionError = error;
+    };
+    client.on("error", onError);
+    try {
+      return await work(client);
+    } finally {
+      client.off("error", onError);
+      client.release(connectionError);
+    }
+  }
+
   public async query<T extends QueryResultRow = QueryResultRow>(
     sql: string,
     params?: any[],
   ): Promise<QueryResult<T>> {
-    return withRetry(async () => await this.pool.query<T>(sql, params));
+    return this.withClient((client) => client.query<T>(sql, params));
   }
 
   public async withTransaction<T>(
     transaction: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
-    return withRetry(async () => {
-      const client = await this.pool.connect();
+    return this.withClient(async (client) => {
       try {
         await client.query("BEGIN");
         const result = await transaction(client);
@@ -78,8 +94,6 @@ class Database {
       } catch (e) {
         await client.query("ROLLBACK");
         throw e;
-      } finally {
-        client.release();
       }
     });
   }
