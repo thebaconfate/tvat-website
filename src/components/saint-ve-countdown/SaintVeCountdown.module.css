@@ -1,26 +1,21 @@
-.intro {
+/* The full width of its column, so the edges line up with the heading. */
+.rings {
   display: grid;
-  align-content: center;
-  gap: 0.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
 }
 
-/* Keeps its line while the date isn't known yet. */
+/* About as wide as the rings above it. Keeps its line while the date isn't known yet. */
 .date {
-  min-height: 1.4em;
+  min-height: 1.3em;
   color: black;
-  font-size: 1.375rem;
-  line-height: 1.4;
+  font-size: clamp(1.375rem, 6.5vw, 1.5625rem);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .date::first-letter {
   text-transform: uppercase;
-}
-
-.rings {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 9rem));
-  justify-content: center;
-  gap: 1.25rem;
 }
 
 .ring {
@@ -59,20 +54,4 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
-}
-
-/* One row, over the full width of its column. */
-@media (min-width: 768px) {
-  .rings {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-  }
-
-  .value {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
-  .label span:last-child {
-    font-size: clamp(0.8125rem, 1.3vw, 1rem);
-  }
 }

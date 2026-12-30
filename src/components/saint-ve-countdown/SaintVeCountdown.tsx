@@ -55,10 +55,7 @@ const UNITS = [
   { key: "seconds", label: "seconden", max: 59, color: "var(--color-danger)" },
 ] as const;
 
-/**
- * Counts down to the next Saint-Vé: its date, and a ring for each unit that
- * fills up as it gets closer. Two elements, for the two columns of the page.
- */
+/** Counts down to the next Saint-Vé: a ring for each unit that fills up as it gets closer, and its date. */
 export default function SaintVeCountdown() {
   // Unknown until it runs in the browser: the server's clock and time zone can differ.
   const [now, setNow] = useState<Date>();
@@ -75,17 +72,6 @@ export default function SaintVeCountdown() {
 
   return (
     <>
-      <div className={styles.intro}>
-        <h2>Aftellen naar Saint-Vé</h2>
-        <p className={styles.date}>
-          {saintVe?.startDate.toLocaleDateString("nl-BE", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        </p>
-      </div>
       <div className={styles.rings} role="timer">
         {UNITS.map(({ key, label, max, color }) => {
           const value = remaining?.[key];
@@ -111,6 +97,14 @@ export default function SaintVeCountdown() {
           );
         })}
       </div>
+      <p className={styles.date}>
+        {saintVe?.startDate.toLocaleDateString("nl-BE", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })}
+      </p>
     </>
   );
 }

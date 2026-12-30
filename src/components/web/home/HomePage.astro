@@ -63,16 +63,18 @@ const locale = getLocale(Astro.request);
     </div>
   </section>
 
-  <section class={styles.row}>
-    <h2>Opkomende activiteiten</h2>
-    <div class={styles.activities}>
-      <UpcomingActivities amount={3} locale={locale} client:load />
-    </div>
-  </section>
-
-  <section class={`${styles.row} ${styles.countdown}`}>
-    <SaintVeCountdown client:load />
-  </section>
+  <div class={styles.agenda}>
+    <section>
+      <h2>Opkomende activiteiten</h2>
+      <div class={styles.activities}>
+        <UpcomingActivities amount={4} locale={locale} client:load />
+      </div>
+    </section>
+    <section>
+      <h2>Aftellen naar Saint-Vé</h2>
+      <SaintVeCountdown client:load />
+    </section>
+  </div>
 
   <section class={styles.highlights}>
     <ul>
