@@ -17,7 +17,7 @@ const TURN = Math.PI * 2;
 // Hardly any wind: the flag hangs from its pole and only its lower end sways a little.
 function sway([x, y]: Point, t: number): Point {
   const down = Math.min(1, Math.max(0, (y - 90) / 310));
-  const fromPole = Math.min(1, Math.max(0, (x - 925) / 25));
+  const fromPole = Math.min(1, Math.max(0, (x - 975) / 25));
   return [
     x + 6 * down * fromPole * Math.sin(TURN * (down * 0.45 - t)),
     y + 2 * down * fromPole * Math.sin(TURN * (0.25 - t)),
@@ -28,115 +28,115 @@ const fold =
   (t) =>
     smooth(points.map((point) => sway(point, t)));
 const outerEdge = fold([
-  [931, 82],
-  [966, 92],
-  [1000, 122],
-  [1016, 178],
-  [1012, 250],
-  [1020, 330],
-  [1012, 402],
+  [981, 82],
+  [1016, 92],
+  [1050, 122],
+  [1066, 178],
+  [1062, 250],
+  [1070, 330],
+  [1062, 402],
 ]);
 const lowerEdge = fold([
-  [1012, 402],
-  [992, 386],
-  [974, 404],
-  [954, 390],
-  [938, 398],
+  [1062, 402],
+  [1042, 386],
+  [1024, 404],
+  [1004, 390],
+  [988, 398],
 ]);
 const innerEdge = fold([
-  [926, 240],
-  [936, 262],
-  [942, 300],
-  [937, 350],
-  [938, 398],
+  [976, 240],
+  [986, 262],
+  [992, 300],
+  [987, 350],
+  [988, 398],
 ]);
 const crease = fold([
-  [932, 98],
-  [946, 150],
-  [952, 220],
-  [950, 300],
-  [956, 384],
+  [982, 98],
+  [996, 150],
+  [1002, 220],
+  [1000, 300],
+  [1006, 384],
 ]);
 
 // 't VAT, hanging down: the strokes of each letter, then its serifs
 const LETTERS: Point[][] = [
   [
-    [1000, 136],
-    [988, 139],
+    [1050, 136],
+    [1038, 139],
   ],
   // T
   [
-    [1000, 152],
-    [1000, 194],
+    [1050, 152],
+    [1050, 194],
   ],
   [
-    [1000, 173],
-    [966, 174],
+    [1050, 173],
+    [1016, 174],
   ],
   [
-    [992, 153],
-    [1007, 153],
+    [1042, 153],
+    [1057, 153],
   ],
   [
-    [992, 193],
-    [1007, 193],
+    [1042, 193],
+    [1057, 193],
   ],
   [
-    [966, 167],
-    [966, 181],
+    [1016, 167],
+    [1016, 181],
   ],
   // V
   [
-    [1000, 211],
-    [968, 230],
-    [1000, 249],
+    [1050, 211],
+    [1018, 230],
+    [1050, 249],
   ],
   [
-    [1000, 205],
-    [1000, 218],
+    [1050, 205],
+    [1050, 218],
   ],
   [
-    [1000, 242],
-    [1000, 255],
+    [1050, 242],
+    [1050, 255],
   ],
   // A
   [
-    [968, 268],
-    [1001, 286],
-    [968, 304],
+    [1018, 268],
+    [1051, 286],
+    [1018, 304],
   ],
   [
-    [980, 276],
-    [980, 296],
+    [1030, 276],
+    [1030, 296],
   ],
   [
-    [968, 262],
-    [968, 275],
+    [1018, 262],
+    [1018, 275],
   ],
   [
-    [968, 297],
-    [968, 310],
+    [1018, 297],
+    [1018, 310],
   ],
   // T
   [
-    [1004, 322],
-    [1004, 364],
+    [1054, 322],
+    [1054, 364],
   ],
   [
-    [1004, 343],
-    [970, 344],
+    [1054, 343],
+    [1020, 344],
   ],
   [
-    [996, 323],
-    [1011, 323],
+    [1046, 323],
+    [1061, 323],
   ],
   [
-    [996, 363],
-    [1011, 363],
+    [1046, 363],
+    [1061, 363],
   ],
   [
-    [970, 337],
-    [970, 351],
+    [1020, 337],
+    [1020, 351],
   ],
 ];
 const letters: Moving = (t) =>
@@ -146,7 +146,7 @@ const letters: Moving = (t) =>
 
 const potGleam = hatch(
   Array.from({ length: 17 }, (_, i): [Point, Point] => {
-    const x = 1172 + i * 7.4;
+    const x = 1262 + i * 7.4;
     const middle = 1 - Math.abs(i - 7.5) / 9;
     return [
       [x + 10 + middle * 6, 336 - i * 0.3 + middle * 6],
@@ -158,7 +158,7 @@ const potGleam = hatch(
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 1490 696"
+  viewBox="0 0 1580 696"
   role="img"
   aria-labelledby="sleeping-brewer-title"
   class={className}
@@ -172,13 +172,13 @@ const potGleam = hatch(
   <g transform="translate(-150 -18)">
     <!-- the flag, planted in the ground -->
     <g>
-      <path d="M914 612L932 72" stroke-width="13" />
+      <path d="M967 534L982 72" stroke-width="13" />
+      <path d="M932 550Q946 530 967 532Q990 530 1002 550" stroke-width="5" />
       <path
-        d="M932 68L923 48L934 26L945 49Z"
+        d="M982 68L973 48L984 26L995 49Z"
         fill="currentColor"
         stroke-width="4"
       />
-      <path d="M884 616Q900 596 916 602Q936 600 948 616" stroke-width="5" />
       <Wave at={outerEdge} seconds={7} />
       <Wave at={lowerEdge} seconds={7} />
       <Wave at={innerEdge} seconds={7} />
@@ -192,54 +192,52 @@ const potGleam = hatch(
       />
     </g>
 
-    <!-- his head: the one from the label, lying down -->
-    <g
-      transform="translate(290 588) rotate(-80) translate(-870 -720)"
-      stroke-width="5"
-    >
+    <!-- head, with the cap over his face -->
+    <g stroke-width="5">
       <path
-        d="M858 644V632L886 604H950L976 638L974 660Q914 660 858 644Z"
+        d="M214 484L186 504L167 550L184 596L210 603Q228 545 214 484Z"
         stroke-width="6"
       />
       <path
-        d="M882 658Q926 668 970 664L973 684L990 732Q994 752 976 757Q938 763 900 748Q890 720 882 658Z"
+        d="M223 490C250 470 292 470 313 492Q327 512 322 541Q280 562 227 573Q234 530 223 490Z"
         fill="currentColor"
         stroke-width="3"
       />
-      <path d="M864 649Q850 651 852 660L855 673L865 681L867 698M871 653L878 674M874 704Q878 722 896 737" />
+      <path d="M221 590Q234 588 238 596Q238 604 226 604M246 577L240 590" />
     </g>
-
+    <!-- chin and neck, collar, jacket, arm, legs -->
     <g stroke-width="5">
-      <!-- collar -->
-      <path d="M276 602Q310 608 352 604M322 560C330 528 368 506 386 526C400 548 386 590 356 604C338 596 324 580 322 560Z" />
-      <path
-        d="M342 582L354 556M351 588L366 554M361 588L376 553M371 582L382 558"
-        stroke-width="2"
-      />
-      <!-- belly, with a hand on it -->
+      <path d="M311 547Q330 541 335 553Q337 566 323 573Q300 582 262 590M323 573Q340 572 352 556M240 604H350" />
       <g class={styles.belly}>
-        <path d="M384 526C420 478 500 462 560 482C590 492 612 504 622 520" />
-        <path d="M500 468Q520 530 510 602M588 494Q602 550 592 604M602 502Q616 552 606 604" />
+        <path d="M348 604C341 580 344 556 356 540L374 520M364 604C357 582 361 558 377 538" />
+        <path d="M374 520C410 484 470 468 535 465C592 464 626 482 644 506" />
+        <path d="M388 514C440 494 530 496 612 516M604 474C616 486 618 502 612 516Q622 560 614 604" />
+        <path d="M628 490Q644 545 634 604M644 506Q658 552 650 604" />
         <path
-          d="M530 540L518 566M542 540L522 580M553 544L532 586M562 550L543 588"
+          d="M540 562L526 590M553 560L535 596M566 560L547 598M579 562L561 598M592 566L576 598"
           stroke-width="2"
         />
-        <path d="M440 480L472 452Q506 436 534 450Q550 460 544 476M484 447L490 466M518 450L526 470M530 452L538 472" />
       </g>
-      <path d="M500 604H620" />
-      <!-- the arm that dropped the bottle -->
-      <path d="M392 544C394 574 400 600 420 622L444 642M438 530C444 562 452 586 470 604L494 624M412 612Q438 606 462 594M424 626Q452 618 478 610" />
-      <path d="M444 642Q440 660 458 668Q478 676 498 668Q516 656 512 640Q506 628 494 624M478 670L484 652M494 668L498 650" />
-      <!-- legs and boots -->
-      <path d="M622 520L692 398Q714 372 740 390Q750 400 754 420L794 564M626 600L702 476L732 572" />
-      <path d="M728 556L789 547" />
-      <path d="M732 572L794 564Q802 580 838 586Q854 592 852 606H728Z" />
-      <path d="M748 390Q770 374 788 392Q796 402 800 422L828 560Q838 574 868 580Q884 588 880 604H852M806 566L828 560" />
-      <path d="M690 440L704 452M716 404L728 424" stroke-width="3" />
+      <path d="M350 604H432M524 604H652" />
+      <path d="M376 562C366 538 380 516 402 522Q455 555 500 592L588 625M376 562Q418 602 480 630L578 655M572 619L562 651M588 625L578 655" />
+      <path
+        d="M430 556Q442 562 446 574M486 598Q480 612 470 616"
+        stroke-width="3"
+      />
+      <path d="M588 625C604 621 622 624 636 632C645 638 638 646 627 643C640 648 637 657 624 655C632 661 622 667 610 665C596 665 584 661 578 655M602 624C606 612 620 610 624 618C624 624 618 628 612 630M627 643L610 640M624 655L608 651" />
+      <path d="M644 506L766 384Q790 362 812 384Q820 394 824 408L872 566M652 604Q674 604 686 588L782 458L828 578" />
+      <path d="M822 562L867 550" />
+      <path d="M828 578L872 566Q880 582 908 584Q936 588 936 604H822ZM822 594H930" />
+      <path d="M712 553L808 556M686 604H822M872 560L1012 564M936 604H1012M1006 564V604" />
+      <path d="M1012 564Q1034 562 1040 538Q1046 516 1060 518Q1076 522 1073 556Q1070 590 1062 604H1012" />
+      <path
+        d="M756 436L772 446M782 392L796 408M742 566L758 574"
+        stroke-width="3"
+      />
     </g>
 
     <!-- the pot, tipped over -->
-    <g transform="translate(1265 417) rotate(88) scale(.9) translate(-834 -1200)">
+    <g transform="translate(1355 417) rotate(88) scale(.9) translate(-834 -1200)">
       <ellipse cx="834" cy="1042" rx="209" ry="64" />
       <ellipse cx="836" cy="1036" rx="170" ry="43" stroke-width="6" />
       <path
@@ -255,7 +253,7 @@ const potGleam = hatch(
     <path d={potGleam} stroke-width="2" />
 
     <!-- what is left in it, and what has run out -->
-    <g fill="currentColor" stroke="none">
+    <g transform="translate(90 0)" fill="currentColor" stroke="none">
       <path d="M1386 512Q1416 503 1446 511C1444 545 1432 568 1418 568C1402 568 1388 545 1386 512Z" />
       <path d="M1404 556C1408 580 1404 598 1390 616H1450C1438 600 1432 582 1432 556Z" />
       <path
@@ -267,7 +265,7 @@ const potGleam = hatch(
 
     <!-- the bottle -->
     <g
-      transform="translate(610 660) rotate(93) translate(-600 -1250)"
+      transform="translate(778 664) rotate(93) translate(-600 -1250)"
       stroke-width="6"
     >
       <path d="M588 1152L587 1208L570 1232L569 1262L573 1346Q601 1360 630 1346L630 1262L627 1232L608 1208L605 1152Q597 1147 588 1152Z" />
@@ -281,16 +279,18 @@ const potGleam = hatch(
         stroke-width="2"
       />
     </g>
-    <path
-      class={`${styles.puddle} ${styles.small}`}
-      d="M708 668C730 662 742 672 768 670C800 664 850 670 856 682C858 694 810 698 780 694C750 700 716 696 712 686C706 680 704 672 708 668ZM784 678C800 676 820 678 830 683C814 683 800 684 788 684C780 684 778 679 784 678Z"
-      fill="currentColor"
-      fill-rule="evenodd"
-      stroke="none"
-    />
+    <g transform="translate(168 4)">
+      <path
+        class={`${styles.puddle} ${styles.small}`}
+        d="M708 668C730 662 742 672 768 670C800 664 850 670 856 682C858 694 810 698 780 694C750 700 716 696 712 686C706 680 704 672 708 668ZM784 678C800 676 820 678 830 683C814 683 800 684 788 684C780 684 778 679 784 678Z"
+        fill="currentColor"
+        fill-rule="evenodd"
+        stroke="none"
+      />
+    </g>
 
     <!-- the spoon -->
-    <g transform="translate(74 10)">
+    <g transform="translate(120 12)">
       <path
         d="M930 664Q914 636 932 632Q944 634 950 648Q958 654 980 654L1130 662M930 664Q960 662 990 664L1130 672"
         stroke-width="5"
