@@ -1,5 +1,6 @@
 /* Checkbox and Radio: the browser's own control, in the site's purple, with its label. */
 .choice {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -24,6 +25,13 @@
 .input:disabled + span {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Beside the control and its label, without moving what's around it. */
+.spinner {
+  position: absolute;
+  left: calc(100% + 0.4rem);
+  color: var(--color-primary);
 }
 
 /* Hidden on screen, still read by screen readers. */

@@ -159,7 +159,11 @@ export default function ContactFormPage() {
                 </Field>
               )}
             </form.Field>
-            <Button>Opsturen</Button>
+            <form.Subscribe selector={(state) => state.isSubmitting}>
+              {(isSubmitting) => (
+                <Button pending={isSubmitting}>Opsturen</Button>
+              )}
+            </form.Subscribe>
           </form>
         </main>
       );
