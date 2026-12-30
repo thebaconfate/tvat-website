@@ -36,16 +36,16 @@ section, [create the first user](docs/first-user.md).
 
 ## Commands
 
-| Command                | What it does                                                  |
-| :--------------------- | :------------------------------------------------------------ |
-| `scripts/setup.sh`     | Set up the project for local development                      |
-| `pnpm dev`             | Start the dev server at `localhost:4321`                      |
-| `pnpm build`           | Type-check (`astro check`) and build into `./dist/`           |
-| `pnpm preview`         | Serve the production build locally                            |
-| `pnpm email:dev`       | Preview the email templates (`emails/`)                       |
-| `pnpm db:migrate`      | Apply the database migrations the database doesn't have yet   |
-| `scripts/db-pull.sh`   | Replace the local database with a copy of production          |
-| `docker compose up -d` | Start the local database (`mise run db:up` also waits for it) |
+| Command                | What it does                                                     |
+| :--------------------- | :--------------------------------------------------------------- |
+| `scripts/setup.sh`     | Set up the project for local development                         |
+| `pnpm dev`             | Start the dev server at `localhost:4321`                         |
+| `pnpm build`           | Type-check (`astro check`) and build into `./dist/`              |
+| `pnpm preview`         | Serve the production build locally                               |
+| `pnpm email:dev`       | Preview the email templates (`emails/`)                          |
+| `pnpm db:migrate`      | Apply the database migrations the database doesn't have yet      |
+| `scripts/db-pull.sh`   | Replace the local database with an anonymised copy of production |
+| `docker compose up -d` | Start the local database (`mise run db:up` also waits for it)    |
 
 ## Documentation
 
