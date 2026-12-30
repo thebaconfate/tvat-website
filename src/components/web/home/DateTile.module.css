@@ -1,0 +1,22 @@
+.tile {
+  align-self: start;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: rgb(243, 238, 248);
+  text-align: center;
+}
+
+.month {
+  display: block;
+  background-color: var(--color-primary);
+  color: white;
+  font-size: 0.875rem;
+}
+
+.day {
+  display: block;
+  color: var(--color-primary);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+}

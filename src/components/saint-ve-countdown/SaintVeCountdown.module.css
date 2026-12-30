@@ -1,0 +1,55 @@
+.countdown {
+  display: grid;
+  gap: 1rem;
+}
+
+.rings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 9rem));
+  justify-content: space-evenly;
+  gap: 1.25rem;
+}
+
+.ring {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+/* Starts at the top instead of on the right. */
+.ring svg {
+  display: block;
+  width: 100%;
+  transform: rotate(-90deg);
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 7;
+}
+
+.track {
+  stroke: rgba(0, 0, 0, 0.09);
+}
+
+.label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.value {
+  color: black;
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Keeps its line while the date isn't known yet. */
+.date {
+  min-height: 1.55em;
+  text-align: center;
+}

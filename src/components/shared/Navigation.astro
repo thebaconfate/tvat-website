@@ -4,96 +4,61 @@ import styles from "./Navigation.module.css";
 import { ROUTES } from "@/lib/routes";
 import { latestTerm } from "@/lib/cache/boardYears";
 
-const loggedIn = (await authService.authenticate(Astro.request.headers))
-  ? true
-  : false;
+const loggedIn = Boolean(await authService.authenticate(Astro.request.headers));
+
+// Not linked yet: the calendar (ROUTES.ACTIVITIES) and the lustrumgalabal.
+const links = [
+  { label: "Home", url: ROUTES.HOME.url },
+  { label: "Over ons", url: ROUTES.ABOUT_US.url },
+  {
+    label: "Bestuur",
+    url: `${ROUTES.BOARD.url}/${latestTerm}`,
+    section: ROUTES.BOARD.url,
+  },
+  { label: "Clublied", url: ROUTES.CLUBSONG.url },
+  { label: "Krambambouli", url: ROUTES.KRAMBAMBOULI.url },
+  {
+    label: "Codex challenge",
+    url: ROUTES.CODEX.CODEXCHALLENGE.url,
+    section: ROUTES.CODEX.url,
+  },
+  { label: "Contact", url: ROUTES.CONTACT.url },
+];
+const account = loggedIn
+  ? { label: "Logout", url: ROUTES.LOGOUT.url }
+  : { label: "Login", url: ROUTES.LOGIN.url };
+
+const path = Astro.url.pathname;
+const isCurrent = (section: string) =>
+  path === section || (section !== "/" && path.startsWith(`${section}/`));
 ---
 
-<nav class={styles.navContainer}>
-  <input type="checkbox" id="nav-toggle" class={styles.navToggle} />
-  <label for="nav-toggle" class={styles.navToggleLabel}>
-    <svg width="30" height="30" viewBox="0 0 30 30">
-      <path
-        class={styles.line1}
-        d="M5 7h20"
-        stroke="black"
-        stroke-width="3"
-        stroke-linecap="round"></path>
-      <path
-        class={styles.line2}
-        d="M5 15h20"
-        stroke="black"
-        stroke-width="3"
-        stroke-linecap="round"></path>
-      <path
-        class={styles.line3}
-        d="M5 23h20"
-        stroke="black"
-        stroke-width="3"
-        stroke-linecap="round"></path>
+<nav class={styles.nav} aria-label="Hoofdmenu">
+  <input
+    type="checkbox"
+    id="nav-toggle"
+    class={styles.toggle}
+    aria-label="Menu"
+  />
+  <label for="nav-toggle" class={styles.toggleLabel} aria-hidden="true">
+    <svg viewBox="0 0 30 30" stroke="black" stroke-width="3">
+      <path class={styles.line1} d="M5 7h20" stroke-linecap="round"></path>
+      <path class={styles.line2} d="M5 15h20" stroke-linecap="round"></path>
+      <path class={styles.line3} d="M5 23h20" stroke-linecap="round"></path>
     </svg>
   </label>
-  <ul class={styles.navList}>
+  <ul class={styles.list}>
+    {links.map(({ label, url, section = url }) => (
+      <li>
+        <a href={url} aria-current={isCurrent(section) ? "page" : undefined}>
+          {label}
+        </a>
+      </li>
+    ))}
     <li>
-      <a class={styles.navLink} href={ROUTES.HOME.url}>Home</a>
-    </li>
-    <li>
-      <input
-        type="checkbox"
-        id="about-us-toggle"
-        class={styles.dropdownToggle}
-      />
-      <label for="about-us-toggle" class={styles.dropdownToggleLabel}>
-        <a>Over ons</a>
-      </label>
-      <ul>
-        <li>
-          <a class={styles.navLink} href={ROUTES.ABOUT_US.url}>Over ons</a>
-        </li>
-        <li>
-          <a class={styles.navLink} href={`${ROUTES.BOARD.url}/${latestTerm}`}
-            >Bestuur</a
-          >
-        </li>
-        <li>
-          <a class={styles.navLink} href={ROUTES.CLUBSONG.url}>Clublied</a>
-        </li>
-      </ul>
-    </li>
-    <li>
-      <a class={styles.navLink} href={ROUTES.CONTACT.url}> Contact </a>
-    </li>
-    <!--
-    <li>
-      <a class={style.navLink} href={websiteRoutes.activities.url}>Kalender</a>
-    </li>
-    -->
-    <li>
-      <a class={styles.navLink} href={ROUTES.KRAMBAMBOULI.url}>Krambambouli</a>
-    </li>
-    <!-- <li>
-      <a
-        href={[
-          websiteRoutes.activities.url,
-          websiteRoutes.activities.lustrumgala.url,
-        ].join("")}>Lustrumgalabal</a
-      >
-      -->
-    <li class={styles.navlink}>
-      <a class={styles.navLink} href={ROUTES.CODEX.url}>Codex challenge</a>
-    </li>
-    <li>
-      {
-        loggedIn ? (
-          <a class={`${styles.navLink} authLink`} href={ROUTES.LOGOUT.url}>
-            Logout
-          </a>
-        ) : (
-          <a class={`${styles.navLink} authLink`} href={ROUTES.LOGIN.url}>
-            Login
-          </a>
-        )
-      }
+      <a class={styles.account} href={account.url}>
+        {account.label}
+      </a>
     </li>
   </ul>
 </nav>
