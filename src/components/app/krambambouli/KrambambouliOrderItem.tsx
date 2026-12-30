@@ -1,4 +1,4 @@
-import Checkbox from "@/components/shared/Checkbox";
+import Checkbox from "@/components/ui/Checkbox";
 import type { OrderData, OrderPatch } from "@/lib/domain/krambambouli";
 import styles from "./KrambambouliOrderItem.module.css";
 import { useMemo, useOptimistic, useState, useTransition } from "react";

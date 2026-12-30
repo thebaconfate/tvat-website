@@ -1,7 +1,7 @@
-import { Button } from "@/components/shared/Button";
-import Field from "@/components/shared/Field";
-import Input from "@/components/shared/Input";
-import PasswordInput from "@/components/shared/PasswordInput";
+import { Button } from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import Input from "@/components/ui/Input";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import styles from "./ResetPasswordForm.module.css";
