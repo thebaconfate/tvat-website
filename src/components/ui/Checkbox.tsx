@@ -7,7 +7,6 @@ type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   label: ReactNode;
   /** Keep the label for screen readers only, e.g. for a checkbox in a table cell. */
   hideLabel?: boolean;
-  /** The change is being saved: shows a spinner beside the checkbox. */
   pending?: boolean;
 };
 

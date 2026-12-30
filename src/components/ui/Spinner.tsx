@@ -7,11 +7,6 @@ type SpinnerProps = {
   className?: string;
 };
 
-/**
- * Shows that something is in progress. Only visible after 300 ms, so quick
- * requests don't flash. Set `aria-busy` on the element it belongs to: the
- * spinner itself is hidden from screen readers.
- */
 export default function Spinner({ size = 16, className }: SpinnerProps) {
   return (
     <LoaderCircle
