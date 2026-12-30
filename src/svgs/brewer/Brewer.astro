@@ -217,7 +217,7 @@ const flame = ([x, y, w, h, lean]: number[]) =>
   `M${x - w * 0.18} ${y - 5}C${x - w * 0.28} ${y - h * 0.24} ${x} ${y - h * 0.3} ${x + lean * 0.4} ${y - h * 0.5}` +
   `C${x + w * 0.1} ${y - h * 0.32} ${x + w * 0.3} ${y - h * 0.22} ${x + w * 0.18} ${y - 5}Z`;
 
-// A hand around a stick: the thumb hooked over it, the knuckles, and between the fingers
+// The stirring hand, seen from the back: the thumb hooked over the spoon, and the knuckles
 const HAND =
   "M856 917Q865 920 868 931Q869 939 865 944Q869 950 864 956Q867 962 862 967" +
   "Q863 973 857 977Q846 982 834 980Q825 978 819 971" +
@@ -345,8 +345,11 @@ const potShade = hatch(
       <!-- the arm and hand that hold the flag -->
       <path d="M944 762L960 820L972 880L980 894L1019 923M922 870L928 896L938 930L974 968Q983 967 991 971M986 899L966 922L957 950M1003 911L983 931L974 968" />
       <g transform="translate(1029 952) rotate(12) translate(-852 -944)">
-        <path d={HAND} />
-        <path d={FINGERS} />
+        <path d="M836 918L847 912Q857 908 862 912Q866 918 859 921L847 926Q838 928 838 934Q838 940 845 941Q836 942 836 948Q836 954 844 954Q836 956 837 961Q838 967 845 967Q839 968 839 973Q840 979 846 979L858 978Q864 978 866 973Q868 969 865 966Q870 965 871 960Q872 955 867 953Q872 952 873 947Q874 941 868 939Q873 938 873 932Q872 925 861 921M819 971Q828 978 839 975" />
+        <path
+          d="M845 941L868 939M844 954L867 953M845 967L865 966"
+          stroke-width="4"
+        />
       </g>
       <!-- folds and shading -->
       <path
