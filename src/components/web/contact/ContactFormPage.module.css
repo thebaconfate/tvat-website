@@ -3,7 +3,6 @@
   gap: 1.25rem;
 }
 
-/* Name and email next to each other when there's room */
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

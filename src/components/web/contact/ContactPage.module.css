@@ -1,4 +1,3 @@
-/* The same edges, headings and colours as the homepage. */
 .main {
   --gutter: max(1.25rem, calc((100vw - 68rem) / 2));
   flex: 1;
@@ -11,7 +10,6 @@
   line-height: 1.25;
 }
 
-/* Banner: the club's colours, softened on purpose, so its text is black. */
 .hero {
   display: grid;
   gap: 0.5rem;
@@ -75,7 +73,6 @@
   height: 1.5rem;
 }
 
-/* The envelope is drawn with lines, the other two are filled. */
 .channels svg * {
   color: var(--color-primary);
 }
