@@ -13,6 +13,7 @@
   font-size: clamp(1.125rem, 5.5vw, 1.5rem);
   font-weight: 600;
   line-height: 1.3;
+  text-align: center;
 }
 
 .date::first-letter {
