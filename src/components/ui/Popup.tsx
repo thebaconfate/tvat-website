@@ -1,4 +1,4 @@
-import { Button } from "@/components/shared/Button";
+import { Button } from "@/components/ui/Button";
 import styles from "./Popup.module.css";
 import { PopupEnum } from "../../lib/popup";
 
