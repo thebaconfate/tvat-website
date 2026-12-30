@@ -8,12 +8,10 @@ import { useState } from "react";
 import DateTile from "./DateTile";
 
 type Props = {
-  /** How many activities to show. */
   amount: number;
   locale: string;
 };
 
-/** The first activities from now on. Loaded in the browser, so the page doesn't wait for the database. */
 export default function UpcomingActivities({ amount, locale }: Props) {
   const [initialFilters] = useState(() => ({
     fromDate: new Date(),

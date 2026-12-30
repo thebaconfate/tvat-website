@@ -28,7 +28,6 @@
   transform: none;
 }
 
-/* The text keeps its place, so the button keeps its size. */
 .pending {
   position: relative;
 }

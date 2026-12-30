@@ -8,7 +8,6 @@ type LoadingProps = {
   className?: string;
 };
 
-/** A spinner with a text, in the place of content that isn't there yet. */
 export default function Loading({ children, className }: LoadingProps) {
   return (
     <p className={cx(styles.loading, className)} role="status">
