@@ -9,6 +9,7 @@
   --color-primary: rgb(100, 53, 152);
   /* Plum (wine purple): secondary, tertiary and stepper buttons. */
   --color-accent: #6b1f4f;
+  --color-tint: rgb(243, 238, 248);
   /* Muted grey for icons inside fields. */
   --color-muted: #77727e;
   --color-success: rgb(54, 149, 34);

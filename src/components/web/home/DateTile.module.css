@@ -2,7 +2,7 @@
   align-self: start;
   overflow: hidden;
   border-radius: 8px;
-  background-color: rgb(243, 238, 248);
+  background-color: var(--color-tint);
   text-align: center;
 }
 
