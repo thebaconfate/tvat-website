@@ -6,7 +6,6 @@ import { latestTerm } from "@/lib/cache/boardYears";
 
 const loggedIn = Boolean(await authService.authenticate(Astro.request.headers));
 
-// Not linked yet: the calendar (ROUTES.ACTIVITIES) and the lustrumgalabal.
 const links = [
   { label: "Home", url: ROUTES.HOME.url },
   { label: "Over ons", url: ROUTES.ABOUT_US.url },
