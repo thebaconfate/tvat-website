@@ -678,8 +678,8 @@ export default function KrambambouliForm({
           <div className={styles.submitButtonContainer}>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Bezig met bestellen…" : "Bestellen"}
+                <Button type="submit" pending={isSubmitting}>
+                  Bestellen
                 </Button>
               )}
             </form.Subscribe>

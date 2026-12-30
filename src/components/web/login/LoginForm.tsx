@@ -90,7 +90,9 @@ export default function LoginForm() {
         <a className={styles.forgotPasswordLink} href="/forgot-password">
           forgot password?
         </a>
-        <Button>Inloggen</Button>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => <Button pending={isSubmitting}>Inloggen</Button>}
+        </form.Subscribe>
       </form>
     </div>
   );
