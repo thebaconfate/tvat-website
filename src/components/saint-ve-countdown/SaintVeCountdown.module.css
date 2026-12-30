@@ -1,7 +1,8 @@
+/* Keeps some room at the sides of very small screens, also without a page margin. */
 .rings {
   display: grid;
   width: 100%;
-  max-width: 21rem;
+  max-width: min(21rem, calc(100vw - 2.5rem));
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
