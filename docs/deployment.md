@@ -18,6 +18,9 @@ secrets:
 Set them with `gh secret set RAILWAY_TOKEN --env test` (and the same for
 `SERVICE_NAME`). Neither Railway environment has a GitHub source connected to the service:
 deploys only come from this workflow, so a deploy always waits for a passing build.
+Deploys to one environment run one at a time. While one runs, only the newest waiting deploy
+is kept: GitHub cancels older waiting ones, which is fine because the newest has their commits
+too. A production deploy doesn't wait for the previous run's test sync (below).
 
 `deploy.yml` runs on `workflow_run`, so GitHub uses the copy on `main`; `build.yml` runs from
 the branch that was pushed, so `test` needs a `build.yml` that lists `test`. Bring `test` up
