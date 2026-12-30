@@ -217,13 +217,12 @@ const flame = ([x, y, w, h, lean]: number[]) =>
   `M${x - w * 0.18} ${y - 5}C${x - w * 0.28} ${y - h * 0.24} ${x} ${y - h * 0.3} ${x + lean * 0.4} ${y - h * 0.5}` +
   `C${x + w * 0.1} ${y - h * 0.32} ${x + w * 0.3} ${y - h * 0.22} ${x + w * 0.18} ${y - 5}Z`;
 
-// A fist around a stick, on the end of an arm from the left: the thumb over the top and
-// the knuckles on the right, then the creases between the fingers.
-const FIST =
-  "M828 921Q832 906 846 901L862 898Q874 898 874 906Q873 913 862 915L848 919" +
-  "M868 913Q880 915 880 924Q880 932 874 934Q884 937 883 945Q882 953 875 954" +
-  "Q882 958 880 965Q878 972 871 972Q875 977 870 983Q864 988 846 985Q836 984 828 976";
-const CREASES = "M874 934L850 933M875 954L848 952M871 972L850 970";
+// A hand around a stick: the thumb hooked over it, the knuckles, and between the fingers
+const HAND =
+  "M856 917Q865 920 868 931Q869 939 865 944Q869 950 864 956Q867 962 862 967" +
+  "Q863 973 857 977Q846 982 834 980Q825 978 819 971" +
+  "M836 918Q833 928 842 931L853 934Q861 935 861 929Q860 924 853 923";
+const FINGERS = "M865 944L851 948M864 956L848 960M862 967L847 970";
 
 /** A path that moves: every point in it goes where `move` puts it. It takes `x y` pairs only. */
 const bend =
@@ -305,7 +304,7 @@ const potShade = hatch(
   <title id="brewer-title">Een Vatter met pet roert in een dampende ketel krambambouli op een houtvuur. In zijn andere hand houdt hij de vlag van 't VAT vast. Naast de ketel staat een fles.</title>
   <g transform="translate(-530 -440)">
     <g>
-      <path d="M1128 498L1039 904M1020 1002L1018 1008" stroke-width="13" />
+      <path d="M1128 498L1034 922M1021 993L1018 1006" stroke-width="13" />
       <path
         d="M1129 494L1121 474L1138 452L1145 479Z"
         fill="currentColor"
@@ -344,10 +343,10 @@ const potShade = hatch(
       <path d="M861 858L863 868" stroke-width="9" />
       <path d="M938 762L924 832L908 884Q903 900 905 918L910 978M902 806L908 856L919 908M924 832L920 900L927 978M944 764L952 802Q944 822 926 828M940 822Q940 846 922 868" />
       <!-- the arm and hand that hold the flag -->
-      <path d="M944 762L960 820L972 880L980 894L1010 921M922 870L928 896L938 930L972 968L1000 984M986 899Q958 926 962 956M1000 911Q974 940 981 973" />
-      <g transform="translate(1028 956) rotate(12) translate(-852 -944)">
-        <path d={FIST} />
-        <path d={CREASES} stroke-width="3.5" />
+      <path d="M944 762L960 820L972 880L980 894L1019 923M922 870L928 896L938 930L974 968Q983 967 991 971M986 899L966 922L957 950M1003 911L983 931L974 968" />
+      <g transform="translate(1029 952) rotate(12) translate(-852 -944)">
+        <path d={HAND} />
+        <path d={FINGERS} />
       </g>
       <!-- folds and shading -->
       <path
@@ -406,7 +405,7 @@ const potShade = hatch(
     <g stroke-width="5">
       <Wave
         at={bend(
-          "M838 802Q808 798 806 812Q808 822 822 826Q836 834 838 860L843 893M838 802Q846 830 848 870L853 892M846 992L847 1040M856 992L858 1040",
+          "M838 802Q808 798 806 812Q808 822 822 826Q836 834 838 860L843 920M838 802Q846 830 848 870L852 921M845 985L846 1040M855 984L857 1040",
           spoon,
         )}
         seconds={STIR}
@@ -416,11 +415,11 @@ const potShade = hatch(
         seconds={STIR}
         stroke-width="8"
       />
-      <Wave at={bend(FIST, hand)} seconds={STIR} />
-      <Wave at={bend(CREASES, hand)} seconds={STIR} stroke-width="3.5" />
+      <Wave at={bend(HAND, hand)} seconds={STIR} />
+      <Wave at={bend(FINGERS, hand)} seconds={STIR} stroke-width="3.5" />
       <Wave
         at={bend(
-          "M734 884L756 926L784 966Q806 976 828 976M793 880L808 902L829 920M804 899Q776 916 768 943M816 909Q790 926 782 962",
+          "M734 884L756 926L785 968Q804 965 819 971M793 880L816 909L836 918M801 890Q784 906 768 944M816 909L799 928L785 968",
           sleeve,
         )}
         seconds={STIR}
