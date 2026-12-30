@@ -30,18 +30,14 @@
   color: inherit;
 }
 
-.bubble {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rise 2.1s ease-in infinite;
+/* A wisp of steam that runs along its line, from the pot upwards. */
+.steam {
+  stroke-dasharray: 70 100;
+  animation: rise 2.4s linear infinite;
 }
 
-.bubble:nth-child(2) {
-  animation-delay: -0.7s;
-}
-
-.bubble:nth-child(3) {
-  animation-delay: -1.4s;
+.steam:nth-child(2) {
+  animation-delay: -1.2s;
 }
 
 .flame {
@@ -63,7 +59,7 @@
 }
 
 .spoon {
-  transform-origin: 35px 31px;
+  transform-origin: 846px 1040px;
   animation: stir 2.4s ease-in-out infinite;
 }
 
@@ -74,16 +70,11 @@
 }
 
 @keyframes rise {
-  0% {
-    transform: translateY(4px) scale(0.5);
-    opacity: 0;
+  from {
+    stroke-dashoffset: 70;
   }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-17px) scale(1.1);
-    opacity: 0;
+  to {
+    stroke-dashoffset: -100;
   }
 }
 
@@ -99,21 +90,21 @@
 @keyframes stir {
   0%,
   100% {
-    transform: rotate(-14deg);
+    transform: rotate(-6deg);
   }
   50% {
-    transform: rotate(10deg);
+    transform: rotate(18deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble,
+  .steam,
   .flame,
   .spoon {
     animation: none;
   }
 
-  .bubble {
-    transform: translateY(-6px);
+  .steam {
+    stroke-dasharray: none;
   }
 }
