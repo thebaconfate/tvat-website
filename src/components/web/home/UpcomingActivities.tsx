@@ -5,6 +5,7 @@ import ActivityItem from "@/components/web/activities/ActivityItem";
 import { activitiesApi } from "@/lib/client/activities/activities.api";
 import { httpErrorMessage } from "@/lib/utils";
 import { useState } from "react";
+import DateTile from "./DateTile";
 
 type Props = {
   amount: number;
@@ -34,7 +35,10 @@ export default function UpcomingActivities({ amount, locale }: Props) {
   if (activities.length === 0) return <p>Geen activiteiten gepland.</p>;
   return activities.map((activity) => (
     <article key={activity.id}>
-      <ActivityItem activity={activity} locale={locale} />
+      <DateTile date={activity.occursAt} locale={locale} />
+      <div>
+        <ActivityItem activity={activity} locale={locale} />
+      </div>
     </article>
   ));
 }

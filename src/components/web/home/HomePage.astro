@@ -1,41 +1,99 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import krambambouli from "@/assets/images/krambambouli_logo_short.jpg";
 import SaintVeCountdown from "@/components/saint-ve-countdown/SaintVeCountdown";
-import MonogramBanner from "../shared/MonogramBanner.astro";
-import styles from "./HomePage.module.css";
+import button from "@/components/ui/Button.module.css";
+import { ROUTES } from "@/lib/routes";
 import { getLocale } from "@/lib/utils";
+import Monogram from "@/svgs/Monogram.astro";
+import styles from "./HomePage.module.css";
 import UpcomingActivities from "./UpcomingActivities";
 
+type Highlight = {
+  title: string;
+  text: string;
+  link: string;
+  url: string;
+  image: ImageMetadata | string;
+  imageClass: string;
+};
+
+const highlights: Highlight[] = [
+  {
+    title: "Krambambouli",
+    text: "Ons eigen brouwsel van wijn, rum, suiker en kruiden, het best warm geserveerd.",
+    link: "Ontdek de krambambouli",
+    url: ROUTES.KRAMBAMBOULI.url,
+    image: krambambouli,
+    imageClass: styles.krambambouli,
+  },
+  {
+    title: "Codex challenge",
+    text: "Trek willekeurige liederen uit de codex en kijk wat je scoort op 20.",
+    link: "Test je codexkennis",
+    url: ROUTES.CODEX.CODEXCHALLENGE.url,
+    image: "/codexkennis-challenge-pin.svg",
+    imageClass: styles.codex,
+  },
+];
 const locale = getLocale(Astro.request);
 ---
 
-<main class={styles.contentContainer}>
-  <MonogramBanner>
-    <div class={styles.introText}>
+<main class={styles.main}>
+  <section class={styles.hero}>
+    <div class={styles.monogram}>
+      <Monogram />
+    </div>
+    <div class={styles.intro}>
       <h1>'t VAT</h1>
-      <h2>Pro ambiantia et joewissantia</h2>
-    </div>
-  </MonogramBanner>
-  <div class={styles.homepageContentContainer}>
-    <div class={styles.content}>
-      <div class={styles.contentHeaderContainer}>
-        <h2>Opkomende</h2>
-        <h2>Activiteiten</h2>
-      </div>
-      <div class={styles.activityList}>
-        <UpcomingActivities amount={2} locale={locale} client:load />
-      </div>
-      <!--     <a class={styles.allActivitiesLink} href={websiteRoutes.kalender.url}
-        >Meer activiteiten</a
-      >
-      -->
-    </div>
-    <div class={styles.content}>
-      <div class={styles.contentHeaderContainer}>
-        <h2>Saint-Vé</h2>
-      </div>
-      <div class={styles.countdownContainer}>
-        <SaintVeCountdown client:idle />
+      <p class={styles.motto}>Pro ambiantia et joewissantia</p>
+      <p class={styles.since}>Brusselse folklorekring sinds 1969</p>
+      <div class={styles.actions}>
+        <a
+          class={`${button.button} ${button.primary}`}
+          href={ROUTES.ABOUT_US.url}
+        >
+          Leer ons kennen
+        </a>
+        <a class={styles.heroLink} href={ROUTES.CONTACT.url}>
+          Contacteer ons
+        </a>
       </div>
     </div>
+  </section>
+
+  <div class={styles.agenda}>
+    <section>
+      <h2>Opkomende activiteiten</h2>
+      <div class={styles.activities}>
+        <UpcomingActivities amount={4} locale={locale} client:load />
+      </div>
+    </section>
+    <section class={styles.countdown}>
+      <h2>Aftellen naar Saint-Vé</h2>
+      <SaintVeCountdown client:load />
+    </section>
   </div>
+
+  <section class={styles.highlights}>
+    <ul>
+      {highlights.map(({ title, text, link, url, image, imageClass }) => (
+        <li>
+          <div class={`${styles.picture} ${imageClass}`}>
+            {typeof image === "string" ? (
+              <img src={image} alt="" loading="lazy" />
+            ) : (
+              <Image src={image} alt="" width={800} />
+            )}
+          </div>
+          <div class={styles.highlightText}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+            <a href={url}>{link}</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
 </main>
