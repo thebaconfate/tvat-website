@@ -2,6 +2,7 @@ import styles from "./ContactFormPage.module.css";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { contactFormSchema } from "@/lib/domain/contact";
 import { Button } from "@/components/ui/Button";
+import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import Field from "@/components/ui/Field";
 import { firstError } from "@/components/ui/firstError";
@@ -33,139 +34,113 @@ export default function ContactFormPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(value),
         });
-        if (response.ok) setFormState("success");
+        setFormState(response.ok ? "success" : "error");
       } catch (e) {
         setFormState("error");
       }
     },
   });
 
-  switch (formState) {
-    case "success":
-      return (
-        <main className={styles.contentContainer}>
-          <div className={styles.formContainer}>
-            <h1 className={styles.title}>Bedankt!</h1>
-            <p>Je bericht werd succesvol verzonden</p>
-            <Button
-              type="button"
-              onClick={() => {
-                form.reset();
-                setFormState("edit");
-              }}
-            >
-              Nog een bericht sturen
-            </Button>
-          </div>
-        </main>
-      );
-    case "error":
-      return (
-        <main className={styles.contentContainer}>
-          <div className={styles.formContainer}>
-            <h1 className={styles.title}>Fout</h1>
-            <p>Er ging iets mis. Probeer later opnieuw.</p>
-            <Button onClick={() => setFormState("edit")}>
-              Opnieuw proberen
-            </Button>
-          </div>
-        </main>
-      );
-    case "edit":
-    default:
-      return (
-        <main className={styles.contentContainer}>
-          <form
-            className={styles.formContainer}
-            method="POST"
-            onSubmit={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              form.handleSubmit();
-            }}
-          >
-            <h1 className={styles.title}>Contact</h1>
-            <form.Field name="name">
-              {(field) => (
-                <Field
-                  label="Naam"
-                  className={styles.inlineField}
-                  error={firstError(field.state.meta.errors)}
-                >
-                  <Input
-                    id={field.name}
-                    type="text"
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    required
-                    placeholder="Jane Doe"
-                  />
-                </Field>
-              )}
-            </form.Field>
-            <form.Field name="email">
-              {(field) => (
-                <Field
-                  label="E-mail"
-                  className={styles.inlineField}
-                  error={firstError(field.state.meta.errors)}
-                >
-                  <Input
-                    id={field.name}
-                    type="email"
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    required
-                    placeholder="example@mail.com"
-                  />
-                </Field>
-              )}
-            </form.Field>
-            <form.Field name="subject">
-              {(field) => (
-                <Field
-                  label="Onderwerp"
-                  className={styles.inlineField}
-                  error={firstError(field.state.meta.errors)}
-                >
-                  <Input
-                    id={field.name}
-                    type="text"
-                    maxLength={20}
-                    className={styles.input}
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    required
-                    placeholder="Onderwerp"
-                  />
-                </Field>
-              )}
-            </form.Field>
-            <form.Field name="message">
-              {(field) => (
-                <Field
-                  label="Bericht"
-                  error={firstError(field.state.meta.errors)}
-                >
-                  <Textarea
-                    id="message"
-                    name="message"
-                    className={styles.textarea}
-                    rows={5}
-                    required
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  ></Textarea>
-                </Field>
-              )}
-            </form.Field>
-            <form.Subscribe selector={(state) => state.isSubmitting}>
-              {(isSubmitting) => (
-                <Button pending={isSubmitting}>Opsturen</Button>
-              )}
-            </form.Subscribe>
-          </form>
-        </main>
-      );
-  }
+  if (formState === "success")
+    return (
+      <div className={styles.success} role="status">
+        <CircleCheck size={36} aria-hidden="true" />
+        <h3>Bedankt!</h3>
+        <p>Je bericht is verzonden.</p>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            form.reset();
+            setFormState("edit");
+          }}
+        >
+          Nog een bericht sturen
+        </Button>
+      </div>
+    );
+
+  return (
+    <form
+      className={styles.form}
+      method="POST"
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setFormState("edit");
+        form.handleSubmit();
+      }}
+    >
+      <div className={styles.pair}>
+        <form.Field name="name">
+          {(field) => (
+            <Field label="Naam" error={firstError(field.state.meta.errors)}>
+              <Input
+                id={field.name}
+                type="text"
+                autoComplete="name"
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                required
+              />
+            </Field>
+          )}
+        </form.Field>
+        <form.Field name="email">
+          {(field) => (
+            <Field label="E-mail" error={firstError(field.state.meta.errors)}>
+              <Input
+                id={field.name}
+                type="email"
+                autoComplete="email"
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                required
+              />
+            </Field>
+          )}
+        </form.Field>
+      </div>
+      <form.Field name="subject">
+        {(field) => (
+          <Field label="Onderwerp" error={firstError(field.state.meta.errors)}>
+            <Input
+              id={field.name}
+              type="text"
+              maxLength={20}
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+              required
+            />
+          </Field>
+        )}
+      </form.Field>
+      <form.Field name="message">
+        {(field) => (
+          <Field label="Bericht" error={firstError(field.state.meta.errors)}>
+            <Textarea
+              id="message"
+              name="message"
+              className={styles.textarea}
+              rows={5}
+              required
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+            ></Textarea>
+          </Field>
+        )}
+      </form.Field>
+      {formState === "error" && (
+        <p className={styles.error} role="alert">
+          Je bericht kon niet verzonden worden. Probeer het opnieuw, of mail ons
+          op <a href="mailto:tvatinfo@gmail.com">tvatinfo@gmail.com</a>.
+        </p>
+      )}
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button pending={isSubmitting}>Verstuur bericht</Button>
+        )}
+      </form.Subscribe>
+    </form>
+  );
 }
