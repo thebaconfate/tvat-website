@@ -84,6 +84,11 @@ jobs:
               echo "::error::git merge failed with exit code $status"
               exit 1
             fi
+            # Compare before pushing: the push moves origin/test to HEAD.
+            changed=true
+            if git diff --quiet origin/test HEAD; then
+              changed=false
+            fi
             if git push origin HEAD:test; then
               result=merged
               break
@@ -92,7 +97,12 @@ jobs:
 
           case "$result" in
             merged | current)
-              if [ "$result" = merged ]; then
+              if [ "$result" = merged ] && [ "$changed" = true ]; then
+                echo "deploy=true" >> "$GITHUB_OUTPUT"
+              elif [ "$result" = merged ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+                echo "merged main into test, but test's files didn't change, so not deploying"
+              elif [ "$result" = merged ]; then
+                echo "test's files didn't change; re-run, so deploying test anyway"
                 echo "deploy=true" >> "$GITHUB_OUTPUT"
               elif [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
                 echo "test already has everything from main; re-run, so deploying test anyway"
