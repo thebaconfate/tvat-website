@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import styles from "./KrambambouliForm.module.css";
-import { Popup } from "@/components/popup/Popup";
+import { Popup } from "@/components/ui/Popup";
 import { PopupEnum } from "@/lib/popup";
 import {
   DeliveryOptionEnum,
@@ -12,11 +12,11 @@ import {
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import z4 from "zod/v4";
 import { productSchema } from "@/lib/domain/products";
-import { Button } from "@/components/shared/Button";
-import Field from "@/components/shared/Field";
-import { firstError } from "@/components/shared/firstError";
-import Input from "@/components/shared/Input";
-import Radio from "@/components/shared/Radio";
+import { Button } from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import { firstError } from "@/components/ui/firstError";
+import Input from "@/components/ui/Input";
+import Radio from "@/components/ui/Radio";
 import type { PriceData } from "@/lib/domain/price";
 import { API_ROUTES } from "@/lib/routes";
 import { orderSchema } from "@/lib/domain/krambambouli/order.schema";
