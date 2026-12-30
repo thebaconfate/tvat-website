@@ -1,8 +1,8 @@
 import { useCollection } from "@/components/shared/hooks/useCollection";
-import Input from "@/components/shared/Input";
-import LoadError from "@/components/shared/LoadError";
-import Pagination from "@/components/shared/Pagination";
-import Select from "@/components/shared/Select";
+import Input from "@/components/ui/Input";
+import LoadError from "@/components/ui/LoadError";
+import Pagination from "@/components/ui/Pagination";
+import Select from "@/components/ui/Select";
 import { ordersApi } from "@/lib/client/krambambouli/orders.api";
 import type { OrderData, OrderFilters } from "@/lib/domain/krambambouli";
 import type { Page } from "@/lib/domain/page";

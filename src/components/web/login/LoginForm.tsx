@@ -2,10 +2,10 @@ import { credentialsSchema } from "@/lib/domain/auth";
 import styles from "./LoginForm.module.css";
 import { useForm } from "@tanstack/react-form";
 import { Mail } from "lucide-react";
-import { Button } from "@/components/shared/Button";
-import Field from "@/components/shared/Field";
-import Input from "@/components/shared/Input";
-import PasswordInput from "@/components/shared/PasswordInput";
+import { Button } from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import Input from "@/components/ui/Input";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { API_ROUTES, APP_ROUTES } from "@/lib/routes";
 import { navigate } from "astro:transitions/client";
 

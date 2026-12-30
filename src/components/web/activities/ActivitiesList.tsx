@@ -1,7 +1,7 @@
 import { useList } from "@/components/shared/hooks/useList";
-import Input from "@/components/shared/Input";
-import LoadError from "@/components/shared/LoadError";
-import Pagination from "@/components/shared/Pagination";
+import Input from "@/components/ui/Input";
+import LoadError from "@/components/ui/LoadError";
+import Pagination from "@/components/ui/Pagination";
 import { activitiesApi } from "@/lib/client/activities/activities.api";
 import type { ActivityData, ActivityFilters } from "@/lib/domain/activities";
 import type { Page } from "@/lib/domain/page";

@@ -1,12 +1,12 @@
 import styles from "./ContactFormPage.module.css";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { contactFormSchema } from "@/lib/domain/contact";
-import { Button } from "@/components/shared/Button";
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
-import Field from "@/components/shared/Field";
-import { firstError } from "@/components/shared/firstError";
-import Input from "@/components/shared/Input";
-import Textarea from "@/components/shared/Textarea";
+import Field from "@/components/ui/Field";
+import { firstError } from "@/components/ui/firstError";
+import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import { API_ROUTES } from "@/lib/routes";
 
 type FormState = "edit" | "success" | "error";
