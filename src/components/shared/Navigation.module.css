@@ -1,198 +1,139 @@
-:root {
-  --main: rgb(100, 53, 152); /* purple */
-  --secondary: rgb(255, 239, 62); /* yellow */
-  --tertiary: rgb(54, 149, 34); /* green */
-  --hamburger-height: 2rem;
-}
-
-.navContainer {
-  margin-top: 1rem;
-}
-
-.navList,
-li ul {
+/* On small screens a button opens the list over the page; from 1024px it's a row. */
+.nav {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  justify-content: space-around;
   align-items: center;
 }
 
-.navList {
-  list-style: none;
+/* Not display: none, so the keyboard can still reach it. */
+.toggle {
   position: absolute;
-  top: 99%;
-  padding-top: 1rem;
-  left: 0;
-  right: 0;
-  transition:
-    transform 0.3s ease,
-    opacity 0.3s ease;
-  transform: translateY(-100%);
-  pointer-events: none;
+  width: 1px;
+  height: 1px;
   opacity: 0;
-  background: white;
-  padding-bottom: 100dvh;
-  z-index: 1;
 }
 
-.navList li a {
-  text-decoration: none;
-  border-radius: 0.4rem;
-  font-size: 1.5rem;
-  padding: 0.75rem 1.5rem;
-}
-
-.navLink:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.navToggle {
-  display: none;
-}
-
-.navToggleLabel {
+.toggleLabel {
   display: flex;
-  width: var(--hamburger-height);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.4rem;
+  border-radius: 8px;
   cursor: pointer;
 }
 
-.navToggleLabel svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  z-index: 1000;
+.toggle:focus-visible ~ .toggleLabel {
+  outline: 2px solid var(--color-primary);
 }
 
-.navToggleLabel svg path {
+.toggleLabel svg {
+  width: 100%;
+}
+
+.toggleLabel path {
   transition:
     transform 0.3s ease,
     opacity 0.3s ease;
+  transform-box: fill-box;
   transform-origin: center;
 }
 
-.navToggle:checked ~ .navToggleLabel svg .line1 {
-  transform: rotate(45deg) translateY(8px);
+.toggle:checked ~ .toggleLabel .line1 {
+  transform: translateY(8px) rotate(45deg);
 }
 
-.navToggle:checked ~ .navToggleLabel svg .line2 {
-  transform: translateX(200%);
+.toggle:checked ~ .toggleLabel .line2 {
   opacity: 0;
 }
 
-.navToggle:checked ~ .navToggleLabel svg .line3 {
-  transform: rotate(-45deg) translateY(-8px);
+.toggle:checked ~ .toggleLabel .line3 {
+  transform: translateY(-8px) rotate(-45deg);
 }
 
-.navToggle:checked svg {
-  overflow: hidden;
-}
-
-.navToggle:checked ~ .navList {
-  transform: translateY(0px);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.dropdownToggleLabel,
-.dropdownToggle {
-  display: none;
-}
-
-li ul {
+/* visibility also keeps the links of a closed menu out of the tab order. */
+.list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(100dvh - 100%);
+  overflow-y: auto;
+  padding: 0.5rem 1.25rem 2rem;
   list-style: none;
+  background-color: white;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    visibility 0.2s;
 }
 
-@media (min-width: 768px) {
-  :root {
-    --hamburger-height: 3rem;
-  }
+.toggle:checked ~ .list {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
 
-  .navList {
-    padding-top: unset;
-  }
+.list a {
+  display: block;
+  padding: 0.85rem 0.75rem;
+  border-radius: 8px;
+  color: black;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.list a:hover {
+  background-color: rgba(100, 53, 152, 0.1);
+}
+
+.list a:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+.list a[aria-current] {
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 @media (min-width: 1024px) {
-  .navToggleLabel {
+  .toggle,
+  .toggleLabel {
     display: none;
   }
 
-  .navList {
-    position: inherit;
-    opacity: 1;
-    transform: translateY(0px);
-    flex-direction: row;
-    pointer-events: auto;
-    font-size: 1rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-bottom: unset;
-    z-index: unset;
-  }
-
-  .navList li a {
-    padding: 0.4rem 0.7rem;
-    border-radius: 0.4rem;
-    font-size: 1rem;
-  }
-
-  .dropdownToggleLabel {
+  .list {
+    position: static;
     display: flex;
-    position: relative;
+    align-items: center;
+    gap: 0.25rem;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
-  .dropdownToggleLabel ~ ul {
-    display: none;
-    position: absolute;
-    top: 100%;
-    gap: 0.2rem;
+  .list a {
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    white-space: nowrap;
   }
 
-  .dropdownToggleLabel:hover ~ ul,
-  .dropdownToggle:checked ~ ul,
-  .dropdownToggleLabel ~ ul:hover {
-    display: block;
-    border: lightgray 1px solid;
-    z-index: 999;
-    background-color: white;
-  }
-
-  .dropdownToggleLabel ~ ul li {
-    display: grid;
-  }
-
-  .dropdownToggle ~ ul li .navLink:hover {
-    border-radius: 0;
+  .list a[aria-current] {
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.45em;
   }
 }
 
-@media (min-width: 1440px) {
-  .dropdownToggleLabel {
-    display: none;
-  }
-
-  .dropdownToggleLabel ~ ul {
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    gap: 0.5rem;
-  }
-
-  .dropdownToggleLabel ~ ul li .navLink:hover {
-    white-space: nowrap;
-    border-radius: 0.4rem;
-  }
-
-  .dropdownToggleLabel ~ ul:hover {
-    border: unset;
-    box-shadow: unset;
-    background-color: unset;
-    z-index: unset;
-    display: flex;
-  }
-
-  .dropdownToggleLabel ~ ul li:hover {
-    background-color: unset;
+@media (prefers-reduced-motion: reduce) {
+  .list,
+  .toggleLabel path {
+    transition: none;
   }
 }
