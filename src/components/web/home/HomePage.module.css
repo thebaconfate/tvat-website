@@ -87,6 +87,11 @@
   min-width: 0;
 }
 
+.agenda > .countdown {
+  justify-items: center;
+  text-align: center;
+}
+
 /* Room for four activities, so the page doesn't jump when they arrive. */
 .activities {
   display: grid;
@@ -199,14 +204,6 @@
   padding-block: 0.5rem;
   color: var(--color-primary);
   font-weight: 600;
-}
-
-/* On phones it's as wide as the page, so it starts at the left like the rest. */
-@media (min-width: 480px) {
-  .countdown {
-    justify-items: center;
-    text-align: center;
-  }
 }
 
 @media (min-width: 768px) {
