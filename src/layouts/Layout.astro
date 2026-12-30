@@ -25,7 +25,7 @@ const { title } = Astro.props;
     <title>{title}</title>
   </head>
   <body class={styles.page}>
-    <header>
+    <header class={styles.siteHeader}>
       <div class={styles.logo}>
         <a href={ROUTES.HOME.url}>
           <Vatschild />
@@ -36,7 +36,7 @@ const { title } = Astro.props;
       </Navigation>
     </header>
     <slot />
-    <footer>
+    <footer class={styles.siteFooter}>
       <div class={styles.club}>
         <div class={styles.crest} aria-hidden="true">
           <Vatschild />
