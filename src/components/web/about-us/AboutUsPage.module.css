@@ -81,7 +81,6 @@
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 1;
   display: grid;
   place-content: center;
   width: 2.5rem;
