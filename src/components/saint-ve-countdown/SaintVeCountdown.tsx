@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import "./saint-ve-countdown.css";
+import { useEffect, useState } from "react";
+import styles from "./SaintVeCountdown.module.css";
 
 function createStVDate(today: Date) {
   const year = today.getFullYear();
@@ -14,17 +14,14 @@ function createStVDate(today: Date) {
     today.getTime() > thisYearNormalEndDate.getTime()
       ? new Date(year + 1, november, day, beginHour)
       : thisYearNormalStartDate;
-  const saturday = 0;
-  const sunday = 6;
-  if (normalDate.getDay() === saturday) normalDate.setDate(day - 2);
-  else if (normalDate.getDay() === sunday) normalDate.setDate(day - 1);
+  const sunday = 0;
+  const saturday = 6;
+  // In the weekend, it's celebrated on the Friday before.
+  if (normalDate.getDay() === sunday) normalDate.setDate(day - 2);
+  else if (normalDate.getDay() === saturday) normalDate.setDate(day - 1);
   const endDate = new Date(normalDate);
   endDate.setHours(endHour);
   return { startDate: normalDate, endDate: endDate };
-}
-
-function calcPercentage(current: number, goal: number) {
-  return 1 - current / goal;
 }
 
 function calcDifferenceInDates(date1: Date, date2: Date) {
@@ -48,159 +45,66 @@ function calcDifferenceInDates(date1: Date, date2: Date) {
   };
 }
 
+const RADIUS = 46;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+const UNITS = [
+  { key: "days", label: "dagen", max: 364, color: "var(--color-primary)" },
+  { key: "hours", label: "uren", max: 23, color: "var(--color-warning)" },
+  { key: "minutes", label: "minuten", max: 59, color: "var(--color-success)" },
+  { key: "seconds", label: "seconden", max: 59, color: "var(--color-danger)" },
+] as const;
+
+/** Counts down to the next Saint-Vé: a ring for each unit that fills up as it gets closer, and its date. */
 export default function SaintVeCountdown() {
-  const now = new Date();
-  const nextSaintV = createStVDate(now);
-  const diff =
-    now.getTime() >= nextSaintV.startDate.getTime() &&
-    now.getTime() <= nextSaintV.endDate.getTime()
-      ? { days: 0, hours: 0, minutes: 0, seconds: 0 }
-      : calcDifferenceInDates(now, nextSaintV.startDate);
-  const lowerCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const upperCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [remainders, setRemainders] = useState({
-    days: diff.days,
-    hours: diff.hours,
-    minutes: diff.minutes,
-    seconds: diff.seconds,
-  });
+  // Unknown until it runs in the browser: the server's clock and time zone can differ.
+  const [now, setNow] = useState<Date>();
 
   useEffect(() => {
-    const lowerCanvas = lowerCanvasRef.current;
-    const upperCanvas = upperCanvasRef.current;
-    if (!lowerCanvas || !upperCanvas) return;
-    const lowerContext = lowerCanvas.getContext("2d");
-    const upperContext = upperCanvas.getContext("2d");
-    if (!lowerContext || !upperContext) return;
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const radius = (lowerCanvas.height / 8) * 3; // Radius of the circle
-    const centerX = lowerCanvas.width / 2;
-    const centerY = lowerCanvas.height / 2;
-    const firstQuantileX = centerX / 2;
-    const thirdQuantileX = centerX + firstQuantileX;
-    const green = "#4CAF50";
-    const red = "#B32121";
-    const purple = "#653199";
-    const yellow = "#FFF10F";
-    const startAngle = 0.5 * Math.PI;
+    setNow(new Date());
+    const interval = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(interval);
+  }, []);
 
-    const clearCanvas = (context: CanvasRenderingContext2D) => {
-      context.clearRect(0, 0, lowerCanvas.width, lowerCanvas.height);
-    };
+  const saintVe = now && createStVDate(now);
+  const remaining =
+    now && saintVe && calcDifferenceInDates(now, saintVe.startDate);
 
-    const drawCircle = (
-      context: CanvasRenderingContext2D,
-      counter: number,
-      goal: number,
-      label: string,
-      color: string,
-      location: number,
-    ) => {
-      // Draw the background circle (gray)
-      context.beginPath();
-      context.arc(location, centerY, radius, 0, 2 * Math.PI);
-      context.strokeStyle = "#e6e6e6";
-      context.lineWidth = 1;
-      context.stroke();
-
-      const percent = calcPercentage(counter, goal);
-      const endAngle = 2 * Math.PI * percent;
-
-      context.beginPath();
-      context.arc(
-        location,
-        centerY,
-        radius,
-        -startAngle,
-        endAngle - startAngle,
-      ); // Start at the top (12 o'clock position)
-      context.strokeStyle = color;
-      context.lineWidth = 2;
-      context.stroke();
-
-      context.font = "1rem Roboto";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(label, location, centerY - rem / 2 - 3);
-
-      // Draw the percentage text
-      context.font = "1.5rem Roboto";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(`${counter}`, location, centerY + rem / 2 + 3);
-    };
-
-    clearCanvas(lowerContext);
-    drawCircle(
-      lowerContext,
-      remainders.minutes,
-      59,
-      "Minuten",
-      green,
-      firstQuantileX,
-    );
-    drawCircle(
-      lowerContext,
-      remainders.seconds,
-      59,
-      "Seconden",
-      red,
-      thirdQuantileX,
-    );
-    clearCanvas(upperContext);
-    drawCircle(
-      upperContext,
-      remainders.days,
-      364,
-      "Dagen",
-      purple,
-      firstQuantileX,
-    );
-    drawCircle(
-      upperContext,
-      remainders.hours,
-      23,
-      "Uren",
-      yellow,
-      thirdQuantileX,
-    );
-
-    // Stop updating once we reach 0
-    if (Object.values(remainders).some((value) => value > 0)) {
-      const interval = setInterval(() => {
-        setRemainders((prev) => {
-          const now = new Date();
-          const newStV = createStVDate(now);
-          const diff =
-            now.getTime() >= newStV.startDate.getTime() &&
-            now.getTime() <= newStV.endDate.getTime()
-              ? {
-                  days: 0,
-                  hours: 0,
-                  minutes: 0,
-                  seconds: 0,
-                }
-              : calcDifferenceInDates(now, newStV.startDate);
-          if (Object.values(diff).every((value) => value <= 0)) {
-            clearInterval(interval);
-            return { ...prev, seconds: 0 };
-          }
-          return {
-            days: diff.days,
-            hours: diff.hours,
-            minutes: diff.minutes,
-            seconds: diff.seconds,
-          };
-        });
-      }, 1000);
-
-      return () => clearInterval(interval); // Cleanup interval on unmount
-    }
-  });
   return (
     <>
-      <canvas ref={upperCanvasRef}></canvas>
-      <canvas ref={lowerCanvasRef}></canvas>
+      <div className={styles.rings} role="timer">
+        {UNITS.map(({ key, label, max, color }) => {
+          const value = remaining?.[key];
+          const filled = value === undefined ? 0 : 1 - value / max;
+          return (
+            <div key={key} className={styles.ring}>
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle className={styles.track} cx="50" cy="50" r={RADIUS} />
+                <circle
+                  className={styles.arc}
+                  cx="50"
+                  cy="50"
+                  r={RADIUS}
+                  stroke={color}
+                  strokeDasharray={`${Math.max(0, filled) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+                />
+              </svg>
+              <div className={styles.label}>
+                <span className={styles.value}>{value ?? "–"}</span>
+                <span>{label}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className={styles.date}>
+        {saintVe?.startDate.toLocaleDateString("nl-BE", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })}
+      </p>
     </>
   );
 }
