@@ -106,7 +106,7 @@ export default function Challenge({ songs, flagImages, onStop }: Props) {
             <p>
               Je haalde {score} op {MAX_SCORE}.
               {score < PASS_SCORE &&
-                ` Je hebt er minstens ${PASS_SCORE} nodig.`}
+                ` Je hebt minstens ${PASS_SCORE} op ${MAX_SCORE} nodig.`}
             </p>
           </div>
           <div className={styles.overview}>
