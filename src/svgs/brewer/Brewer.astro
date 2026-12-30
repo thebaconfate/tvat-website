@@ -217,6 +217,60 @@ const flame = ([x, y, w, h, lean]: number[]) =>
   `M${x - w * 0.18} ${y - 5}C${x - w * 0.28} ${y - h * 0.24} ${x} ${y - h * 0.3} ${x + lean * 0.4} ${y - h * 0.5}` +
   `C${x + w * 0.1} ${y - h * 0.32} ${x + w * 0.3} ${y - h * 0.22} ${x + w * 0.18} ${y - 5}Z`;
 
+// A fist around a stick, on the end of an arm from the left: the thumb over the top and
+// the knuckles on the right, then the creases between the fingers.
+const FIST =
+  "M828 921Q832 906 846 901L862 898Q874 898 874 906Q873 913 862 915L848 919" +
+  "M868 913Q880 915 880 924Q880 932 874 934Q884 937 883 945Q882 953 875 954" +
+  "Q882 958 880 965Q878 972 871 972Q875 977 870 983Q864 988 846 985Q836 984 828 976";
+const CREASES = "M874 934L850 933M875 954L848 952M871 972L850 970";
+
+/** A path that moves: every point in it goes where `move` puts it. It takes `x y` pairs only. */
+const bend =
+  (path: string, move: (point: Point, t: number) => Point): Moving =>
+  (t) =>
+    path.replace(/([\d.]+) ([\d.]+)/g, (_, x, y) =>
+      move([Number(x), Number(y)], t)
+        .map((n) => n.toFixed(1))
+        .join(" "),
+    );
+
+// Stirring: the hand goes round, and everything on it is worked out from that one movement.
+const STIR = 3.2;
+const ELBOW: Point = [764, 889];
+const WRIST: Point = [829, 948];
+const GRIP: Point = [852, 944];
+const stir = (t: number): Point => [
+  16 * Math.cos(TURN * t),
+  6 * Math.sin(TURN * t),
+];
+const hand = ([x, y]: Point, t: number): Point => {
+  const [dx, dy] = stir(t);
+  return [x + dx, y + dy];
+};
+// The sleeve stays put at the elbow and follows the hand more and more towards the wrist.
+const sleeve = ([x, y]: Point, t: number): Point => {
+  const [dx, dy] = stir(t);
+  const armX = WRIST[0] - ELBOW[0];
+  const armY = WRIST[1] - ELBOW[1];
+  const along =
+    ((x - ELBOW[0]) * armX + (y - ELBOW[1]) * armY) / (armX ** 2 + armY ** 2);
+  const follow = Math.min(1, Math.max(0, (along - 0.2) / 0.7));
+  return [x + dx * follow, y + dy * follow];
+};
+// The spoon tilts in his grip, so its foot swings further than the hand.
+const spoon = ([x, y]: Point, t: number): Point => {
+  const angle = -0.005 * stir(t)[0];
+  const fromGrip: Point = [x - GRIP[0], y - GRIP[1]];
+  return hand(
+    [
+      GRIP[0] + fromGrip[0] * Math.cos(angle) - fromGrip[1] * Math.sin(angle),
+      GRIP[1] + fromGrip[0] * Math.sin(angle) + fromGrip[1] * Math.cos(angle),
+    ],
+    t,
+  );
+};
+
 // The shading on the pot: a gleam in the middle, and the round of its side
 const potGleam = hatch(
   Array.from({ length: 17 }, (_, i): [Point, Point] => {
@@ -251,7 +305,7 @@ const potShade = hatch(
   <title id="brewer-title">Een Vatter met pet roert in een dampende ketel krambambouli op een houtvuur. In zijn andere hand houdt hij de vlag van 't VAT vast. Naast de ketel staat een fles.</title>
   <g transform="translate(-530 -440)">
     <g>
-      <path d="M1128 498L1034 926M1021 984L1013 1004" stroke-width="13" />
+      <path d="M1128 498L1039 904M1020 1002L1018 1008" stroke-width="13" />
       <path
         d="M1129 494L1121 474L1138 452L1145 479Z"
         fill="currentColor"
@@ -286,19 +340,22 @@ const potShade = hatch(
       <!-- shoulders and jacket -->
       <path d="M867 698L838 703L816 709L780 719L752 736M780 719Q780 748 792 766L816 794" />
       <path d="M752 736L746 800L734 860V884M798 806L790 858L793 880" />
-      <path d="M848 784L866 884" />
-      <path d="M866 880L869 893" stroke-width="9" />
-      <path d="M938 762L924 832L892 884Q886 900 889 918L899 972M902 806L908 856L919 908M924 832L920 900L927 978M944 764L952 802Q944 822 926 828M940 822Q940 846 922 868" />
+      <path d="M848 784L861 860" />
+      <path d="M861 858L863 868" stroke-width="9" />
+      <path d="M938 762L924 832L908 884Q903 900 905 918L910 978M902 806L908 856L919 908M924 832L920 900L927 978M944 764L952 802Q944 822 926 828M940 822Q940 846 922 868" />
       <!-- the arm and hand that hold the flag -->
-      <path d="M944 762L960 820L972 880L980 894L1022 925M922 870L928 896L938 930L976 970L1008 992M1004 911Q972 940 977 970M1020 924Q990 950 996 984" />
-      <path d="M1024 929Q1040 926 1048 942Q1052 958 1042 974Q1034 990 1020 991Q1006 984 1010 966Q1012 950 1024 942M1014 962L1036 986M1022 950L1043 973M1032 940L1048 957" />
+      <path d="M944 762L960 820L972 880L980 894L1010 921M922 870L928 896L938 930L972 968L1000 984M986 899Q958 926 962 956M1000 911Q974 940 981 973" />
+      <g transform="translate(1028 956) rotate(12) translate(-852 -944)">
+        <path d={FIST} />
+        <path d={CREASES} stroke-width="3.5" />
+      </g>
       <!-- folds and shading -->
       <path
         d="M757 938L749 980M756 868L776 866L788 874M758 877L774 875"
         stroke-width="3"
       />
       <path
-        d="M880 764L866 783M889 766L872 788M897 770L879 792M905 772L887 795M911 777L896 796M880 893L866 914M886 898L866 924M886 908L872 930"
+        d="M880 764L866 783M889 766L872 788M897 770L879 792M905 772L887 795M911 777L896 796"
         stroke-width="2"
       />
     </g>
@@ -346,25 +403,29 @@ const potShade = hatch(
       />
     </g>
 
-    <g class={styles.hand} stroke-width="5">
-      <g class={styles.spoon}>
-        <path d="M838 802Q808 798 806 812Q808 822 822 826Q836 834 838 860L842 920M838 802Q846 830 847 870L852 920M845 982L846 1040M855 982L857 1040" />
-        <ellipse
-          cx="852"
-          cy="1042"
-          rx="13"
-          ry="3.5"
-          fill="currentColor"
-          stroke-width="3"
-        />
-      </g>
-      <path d="M832 921Q850 914 864 924Q872 934 866 946Q870 954 863 960Q867 968 860 974Q848 984 828 976M842 944L865 946M843 959L862 961M844 928Q856 932 866 928" />
+    <g stroke-width="5">
+      <Wave
+        at={bend(
+          "M838 802Q808 798 806 812Q808 822 822 826Q836 834 838 860L843 893M838 802Q846 830 848 870L853 892M846 992L847 1040M856 992L858 1040",
+          spoon,
+        )}
+        seconds={STIR}
+      />
+      <Wave
+        at={bend("M843 1042L861 1042", spoon)}
+        seconds={STIR}
+        stroke-width="8"
+      />
+      <Wave at={bend(FIST, hand)} seconds={STIR} />
+      <Wave at={bend(CREASES, hand)} seconds={STIR} stroke-width="3.5" />
+      <Wave
+        at={bend(
+          "M734 884L756 926L784 966Q806 976 828 976M793 880L808 902L829 920M804 899Q776 916 768 943M816 909Q790 926 782 962",
+          sleeve,
+        )}
+        seconds={STIR}
+      />
     </g>
-    <path
-      class={styles.forearm}
-      d="M734 884L756 926L784 966Q806 976 830 976M793 880L808 902L834 921M804 899Q776 916 768 943M816 909Q790 926 782 962"
-      stroke-width="5"
-    />
 
     <g fill="currentColor" fill-rule="evenodd" stroke="none">
       {FLAMES.map((shape) => (
