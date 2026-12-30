@@ -2,7 +2,7 @@
 import Cookbook from "@/svgs/Cookbook.astro";
 import Expertise from "@/svgs/Expertise.astro";
 import Wine from "@/svgs/Wine.astro";
-import EmptyPot from "@/svgs/EmptyPot.astro";
+import SleepingBrewer from "@/svgs/brewer/SleepingBrewer.astro";
 import button from "@/components/ui/Button.module.css";
 import { ROUTES } from "@/lib/routes";
 import { Image } from "astro:assets";
@@ -49,7 +49,7 @@ const closed = !errors && !formActive;
           </a>
         </div>
       </div>
-      <EmptyPot class={styles.heroArt} />
+      <SleepingBrewer class={styles.heroArt} />
     </section>
   </main>
 ) : (
