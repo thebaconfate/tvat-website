@@ -5,7 +5,6 @@ import Spinner from "./Spinner";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "tertiary" | "danger" | "stepper";
-  /** Its action is in progress: disables the button and shows a spinner over its text. */
   pending?: boolean;
 };
 

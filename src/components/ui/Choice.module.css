@@ -27,7 +27,6 @@
   cursor: not-allowed;
 }
 
-/* Beside the control and its label, without moving what's around it. */
 .spinner {
   position: absolute;
   left: calc(100% + 0.4rem);
