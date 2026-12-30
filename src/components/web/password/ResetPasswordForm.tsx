@@ -145,7 +145,11 @@ export default function ResetPasswordForm({ token = "" }: Props) {
               );
             }}
           </form.Subscribe>
-          <Button>Reset password</Button>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button pending={isSubmitting}>Reset password</Button>
+            )}
+          </form.Subscribe>
         </>
       )}
     </form>
