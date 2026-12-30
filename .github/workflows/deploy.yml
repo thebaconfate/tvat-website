@@ -9,13 +9,15 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-${{ github.event.workflow_run.head_branch }}
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # On the job, not the workflow: a workflow-level group stays taken until sync-test has
+    # deployed test too, which held up the next production deploy. Test deploys share the
+    # deploy-test group with sync-test, so they still never overlap.
+    concurrency:
+      group: deploy-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
