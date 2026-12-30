@@ -1,0 +1,42 @@
+.dialog {
+  --dialog-color: var(--color-primary);
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  /* The margin reset in Layout.module.css also removes the browser's centring. */
+  margin: auto;
+  border: none;
+  border-top: 6px solid var(--dialog-color);
+  border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.success {
+  --dialog-color: var(--color-success);
+}
+
+.warning {
+  --dialog-color: var(--color-warning);
+}
+
+.error {
+  --dialog-color: var(--color-danger);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* Keeps the blank lines of a message. */
+.message {
+  white-space: pre-line;
+}
