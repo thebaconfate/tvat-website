@@ -12,9 +12,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # On the job, not the workflow: a workflow-level group stays taken until sync-test has
-    # deployed test too, which held up the next production deploy. Test deploys share the
-    # deploy-test group with sync-test, so they still never overlap.
     concurrency:
       group: deploy-${{ github.event.workflow_run.head_branch }}
       cancel-in-progress: false
@@ -86,7 +83,6 @@ jobs:
               echo "::error::git merge failed with exit code $status"
               exit 1
             fi
-            # Compare before pushing: the push moves origin/test to HEAD.
             changed=true
             if git diff --quiet origin/test HEAD; then
               changed=false
