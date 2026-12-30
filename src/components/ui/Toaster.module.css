@@ -1,0 +1,83 @@
+/* Above the header (1) and the logo (1000). Lets clicks through between the toasts. */
+.toaster {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  --toast-color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border-left: 5px solid var(--toast-color);
+  background-color: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+}
+
+.success {
+  --toast-color: var(--color-success);
+}
+
+.error {
+  --toast-color: var(--color-danger);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+/* Layout.module.css gives every element the text colour, also inside the icon. */
+.icon,
+.icon * {
+  color: var(--toast-color);
+}
+
+.message {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: flex;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.close:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+@media (min-width: 768px) {
+  .toaster {
+    left: auto;
+    width: 24rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: slide-in 0.2s ease-out;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
