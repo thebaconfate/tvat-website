@@ -7,16 +7,14 @@ import vlaamseLeeuw from "@/assets/images/vlaamse-leeuw.jpg";
 import waalseHaan from "@/assets/images/waalse-haan.png";
 import duitseDinges from "@/assets/images/duitse-dinges.png";
 import internationaal from "@/assets/images/internationaal.png";
-import type { FlagImages } from "./RandomSongPicker";
+import type { FlagImages, GroupKey } from "./songGroups";
 
 interface Props {
-  dutchSongs: Song[];
-  frenchSongs: Song[];
-  germanSongs: Song[];
-  otherSongs: Song[];
+  songs: Record<GroupKey, Song[]>;
 }
+const { songs } = Astro.props;
 
-// The flags are shown at most ~150px wide; 300px stays sharp on high-density screens.
+// The flags are shown at most 96px wide; 300px stays sharp on high-density screens.
 const flag = async (src: ImageMetadata) =>
   (await getImage({ src, width: 300 })).src;
 const flagImages: FlagImages = {
@@ -27,7 +25,6 @@ const flagImages: FlagImages = {
 };
 ---
 
-<main class={styles.contentContainer}>
-  <h1 class={styles.title}>Codex Challenge</h1>
-  <CodexChallenge {...Astro.props} flagImages={flagImages} client:load />
+<main class={styles.main}>
+  <CodexChallenge songs={songs} flagImages={flagImages} client:load />
 </main>

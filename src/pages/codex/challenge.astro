@@ -1,23 +1,20 @@
 ---
-import Layout from "../../layouts/Layout.astro";
+import Layout from "@/layouts/Layout.astro";
 import CodexChallengePage from "@/components/web/codex-challenge/CodexChallengePage.astro";
+import { groupOf } from "@/components/web/codex-challenge/songGroups";
 import { getCollection } from "astro:content";
 
-const title = "Codex Challenge";
-const songCollection = await getCollection("songs");
-const songs = songCollection.map((song) => song.data);
-const songsGroupedByLang = Object.groupBy(songs, (song) => song.language);
-const otherSongs = [
-  ...(songsGroupedByLang.Engels ?? []),
-  ...(songsGroupedByLang.Anderstalig ?? []),
-];
+const songs = (await getCollection("songs")).map((song) => song.data);
+const groups = Object.groupBy(songs, groupOf);
 ---
 
-<Layout title={title}>
+<Layout title="Codex challenge">
   <CodexChallengePage
-    dutchSongs={songsGroupedByLang.Nederlands ?? []}
-    frenchSongs={songsGroupedByLang.Frans ?? []}
-    germanSongs={songsGroupedByLang.Duits ?? []}
-    otherSongs={otherSongs}
+    songs={{
+      dutch: groups.dutch ?? [],
+      french: groups.french ?? [],
+      german: groups.german ?? [],
+      other: groups.other ?? [],
+    }}
   />
 </Layout>
