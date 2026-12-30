@@ -135,12 +135,6 @@
   text-transform: uppercase;
 }
 
-.hero .loading {
-  justify-content: flex-start;
-  font-size: 1.125rem;
-  color: black;
-}
-
 .heroArt {
   width: 100%;
   max-width: 34rem;
