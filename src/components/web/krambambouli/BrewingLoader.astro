@@ -1,0 +1,78 @@
+---
+import styles from "./BrewingLoader.module.css";
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<p class={styles.loader} role="status">
+  <svg viewBox="0 0 64 64" aria-hidden="true" class={styles.icon}>
+    <g class={styles.spoon}>
+      <path
+        d="M25 10 L35 31"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        fill="none"
+      ></path>
+      <ellipse
+        cx="24"
+        cy="8.5"
+        rx="3"
+        ry="2"
+        transform="rotate(64 24 8.5)"
+        fill="currentColor"
+      ></ellipse>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle class={styles.bubble} cx="24" cy="24" r="2"></circle>
+      <circle class={styles.bubble} cx="40" cy="24" r="1.6"></circle>
+      <circle class={styles.bubble} cx="31" cy="24" r="2.4"></circle>
+    </g>
+    <path
+      d="M15 31 H49 L48.5 47 Q48.5 50 45.5 50 H18.5 Q15.5 50 15.5 47 Z"
+      fill="currentColor"
+    ></path>
+    <rect
+      x="12.5"
+      y="27"
+      width="39"
+      height="4.5"
+      rx="1.6"
+      fill="currentColor"
+    ></rect>
+    <path
+      d="M49.5 34 H52 Q53.5 34 53.5 35.5 V37.5 Q53.5 39 52 39 H49.5 M14.5 34 H12 Q10.5 34 10.5 35.5 V37.5 Q10.5 39 12 39 H14.5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    ></path>
+    <g fill="currentColor">
+      <path
+        class={styles.flame}
+        d="M21 56 C21 54 22.2 52.6 23 51 C23.8 52.6 25 54 25 56 Z"
+      ></path>
+      <path
+        class={styles.flame}
+        d="M27.5 56 C27.5 54 28.7 52.6 29.5 51 C30.3 52.6 31.5 54 31.5 56 Z"
+      ></path>
+      <path
+        class={styles.flame}
+        d="M34 56 C34 54 35.2 52.6 36 51 C36.8 52.6 38 54 38 56 Z"
+      ></path>
+      <path
+        class={styles.flame}
+        d="M40.5 56 C40.5 54 41.7 52.6 42.5 51 C43.3 52.6 44.5 54 44.5 56 Z"
+      ></path>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M17 57 H47" stroke-width="2.4"></path>
+      <path d="M20 58 L17 63 M44 58 L47 63" stroke-width="2"></path>
+    </g>
+  </svg>
+  {label}
+</p>
