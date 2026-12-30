@@ -155,9 +155,7 @@ type StatusCheckboxProps = {
   /** What the status means, e.g. "Betaald". Announced by screen readers. */
   label: string;
   checked: boolean;
-  /** This change is being saved. */
   pending: boolean;
-  /** Another change to the order is being saved. */
   disabled: boolean;
   onChange: (checked: boolean) => void;
 };
