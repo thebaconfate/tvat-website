@@ -113,6 +113,12 @@
   align-self: center;
 }
 
+/* The site gives every element its own colour, so the drawing doesn't get the banner's. */
+.heroArt,
+.heroArt * {
+  color: black;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
