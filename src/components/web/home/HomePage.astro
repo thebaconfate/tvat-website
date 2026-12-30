@@ -70,7 +70,7 @@ const locale = getLocale(Astro.request);
         <UpcomingActivities amount={4} locale={locale} client:load />
       </div>
     </section>
-    <section>
+    <section class={styles.countdown}>
       <h2>Aftellen naar Saint-Vé</h2>
       <SaintVeCountdown client:load />
     </section>
