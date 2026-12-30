@@ -8,9 +8,7 @@ export type FlagImages = Record<GroupKey, string>;
 export type SongGroup = {
   key: GroupKey;
   label: string;
-  /** After a number of songs, e.g. "4 Nederlandse". */
   description: string;
-  /** How many songs of this group the challenge asks. */
   amount: number;
 };
 
@@ -44,7 +42,6 @@ export function groupOf(song: Song): GroupKey {
   }
 }
 
-/** A random song, but none of `exclude`. */
 export function randomSong(songs: Song[], exclude: Song[]): Song | undefined {
   const excluded = new Set(exclude.map(({ id }) => id));
   const choices = songs.filter(({ id }) => !excluded.has(id));

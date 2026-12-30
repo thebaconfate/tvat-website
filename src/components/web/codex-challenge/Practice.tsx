@@ -17,7 +17,6 @@ type Props = {
   onStop: () => void;
 };
 
-/** Random songs without a score, with a recording when there is one. */
 export default function Practice({ songs, flagImages, onStop }: Props) {
   const [song, setSong] = useState<Song>();
 

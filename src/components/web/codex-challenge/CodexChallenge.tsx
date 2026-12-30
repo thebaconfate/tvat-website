@@ -14,7 +14,6 @@ import {
 } from "./songGroups";
 import styles from "./CodexChallenge.module.css";
 
-// "4 Nederlandse, 3 Franse, 2 Duitse en 1 in een andere taal"
 const askedSongs = new Intl.ListFormat("nl-BE").format(
   GROUPS.map(({ amount, description }) => `${amount} ${description}`),
 );
@@ -29,7 +28,6 @@ export default function CodexChallenge({ songs, flagImages }: Props) {
   const top = useRef<HTMLDivElement>(null);
   const previousMode = useRef(mode);
 
-  // Starting or stopping replaces the whole page, so begin at its top again.
   useEffect(() => {
     if (previousMode.current === mode) return;
     previousMode.current = mode;

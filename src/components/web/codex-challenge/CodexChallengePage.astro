@@ -14,7 +14,6 @@ interface Props {
 }
 const { songs } = Astro.props;
 
-// The flags are shown at most 96px wide; 300px stays sharp on high-density screens.
 const flag = async (src: ImageMetadata) =>
   (await getImage({ src, width: 300 })).src;
 const flagImages: FlagImages = {
