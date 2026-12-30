@@ -234,6 +234,16 @@ const bend =
         .join(" "),
     );
 
+// The ring of candles in empty bottles: where each one stands, its size (smaller is
+// further away), how much of the candle is left, and whether the glass is dark.
+const CANDLES = [
+  { x: 438, y: 1412, size: 0.54, left: 170, dark: true },
+  { x: 1082, y: 1414, size: 0.54, left: 190, dark: false },
+  { x: 506, y: 1594, size: 0.86, left: 185, dark: false },
+  { x: 1146, y: 1546, size: 0.74, left: 150, dark: true },
+  { x: 1300, y: 1622, size: 0.86, left: 24, dark: false },
+];
+
 // Stirring: the hand goes round, and everything on it is worked out from that one movement.
 const STIR = 3.2;
 const ELBOW: Point = [764, 889];
@@ -291,7 +301,7 @@ const potShade = hatch(
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 905 1060"
+  viewBox="0 0 1025 1200"
   role="img"
   aria-labelledby="brewer-title"
   class={className}
@@ -301,8 +311,8 @@ const potShade = hatch(
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <title id="brewer-title">Een Vatter met pet roert in een dampende ketel krambambouli op een houtvuur. In zijn andere hand houdt hij de vlag van 't VAT vast. Naast de ketel staat een fles.</title>
-  <g transform="translate(-530 -440)">
+  <title id="brewer-title">Een Vatter met pet roert in een dampende ketel krambambouli op een houtvuur. In zijn andere hand houdt hij de vlag van 't VAT vast. Rond de ketel staan een fles wijn en een kring van lege flessen met brandende kaarsen erin.</title>
+  <g transform="translate(-410 -440)">
     <g>
       <path d="M1128 498L1034 922M1021 993L1018 1006" stroke-width="13" />
       <path
@@ -449,6 +459,44 @@ const potShade = hatch(
         d="M590 1338L582 1350M602 1339L592 1354M614 1338L604 1355M625 1335L616 1352"
         stroke-width="2"
       />
+    </g>
+
+    <g>
+      {CANDLES.map(({ x, y, size, left, dark }) => (
+        <g
+          class={styles.candle}
+          transform={`translate(${x} ${y}) scale(${size}) translate(-597 -1356)`}
+          stroke-width={4.5 / size}
+        >
+          {dark ? (
+            <path
+              d="M586 1186C586 1236 564 1246 564 1286V1342Q597 1360 630 1342V1286C630 1246 608 1236 608 1186ZM573 1286Q597 1293 621 1286V1328Q597 1335 573 1328Z"
+              fill="currentColor"
+              fill-rule="evenodd"
+              stroke-width="4"
+            />
+          ) : (
+            <>
+              <path d="M586 1196L585 1208L567 1232L566 1262L570 1346Q598 1360 627 1346L627 1262L624 1232L608 1208L607 1180" />
+              <path
+                d="M566 1264Q597 1271 626 1264L627 1322Q599 1332 569 1322Z"
+                fill="currentColor"
+                stroke-width="3"
+              />
+            </>
+          )}
+          <path
+            d={`M589 1144V${1142 - left}Q597 ${1137 - left} 605 ${1142 - left}V1144M589 1144Q583 1146 584 1154V1188Q584 1196 588 1196Q593 1196 593 1188V1172Q594 1166 598 1168V1174Q599 1181 604 1181Q609 1180 609 1173V1154Q610 1146 605 1144`}
+          />
+          <path d={`M597 ${1138 - left}v-10`} />
+          <path
+            class={styles.light}
+            d={`M597 ${1132 - left - 44}c10 16 14 23 14 32a14 14 0 0 1-28 0c0-9 6-16 14-32Z`}
+            fill="currentColor"
+            stroke="none"
+          />
+        </g>
+      ))}
     </g>
 
     <g stroke-width="6">
