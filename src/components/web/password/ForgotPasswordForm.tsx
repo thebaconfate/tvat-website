@@ -65,7 +65,11 @@ export default function ForgotPasswordForm() {
             )}
           </form.Field>
           <a href="/login">Back to login</a>
-          <Button>Send Reset Link</Button>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button pending={isSubmitting}>Send Reset Link</Button>
+            )}
+          </form.Subscribe>
         </>
       ) : (
         <>
