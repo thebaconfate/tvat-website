@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styles from "./CodexChallenge.module.css";
 import z4 from "zod/v4";
-import { Button } from "@/components/shared/Button";
+import { Button } from "@/components/ui/Button";
 import {
   languageSchema,
   type Language,
