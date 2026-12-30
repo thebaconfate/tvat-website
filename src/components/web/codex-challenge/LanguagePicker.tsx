@@ -5,12 +5,10 @@ import styles from "./LanguagePicker.module.css";
 type Props = {
   flagImages: FlagImages;
   onPick: (group: GroupKey) => void;
-  /** How many songs of each language can still be asked. Leave out for no limit. */
   remaining?: Record<GroupKey, number>;
   selected?: GroupKey;
 };
 
-/** A button with a flag for each language. */
 export default function LanguagePicker({
   flagImages,
   onPick,

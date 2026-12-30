@@ -31,10 +31,8 @@ const pointsText = (points: number) =>
 const total = (scored: ScoredSong[]) =>
   scored.reduce((sum, { points }) => sum + points, 0);
 
-/** Ten random songs, scored one by one, with the result at the end. */
 export default function Challenge({ songs, flagImages, onStop }: Props) {
   const [scored, setScored] = useState<ScoredSong[]>([]);
-  // The song being sung: it still needs its points.
   const [song, setSong] = useState<Song>();
   const [confirmStop, setConfirmStop] = useState(false);
 
