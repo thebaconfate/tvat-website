@@ -76,13 +76,6 @@
   line-height: 1.25;
 }
 
-/* Undo the site header's styles. */
-.song header {
-  position: static;
-  display: block;
-  padding: 0;
-  background: none;
-}
 
 .song ol {
   display: grid;
@@ -161,7 +154,7 @@
     scroll-margin-top: 0;
   }
 
-  .song header {
+  .song hgroup {
     grid-column: 1 / -1;
   }
 
