@@ -1,15 +1,16 @@
-/* The full width of its column, so the edges line up with the heading. */
 .rings {
   display: grid;
+  width: 100%;
+  max-width: 21rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
-/* About as wide as the rings above it. Keeps its line while the date isn't known yet. */
+/* Keeps its line while the date isn't known yet. */
 .date {
   min-height: 1.3em;
   color: black;
-  font-size: clamp(1.375rem, 6.5vw, 1.5625rem);
+  font-size: clamp(1.125rem, 5.5vw, 1.5rem);
   font-weight: 600;
   line-height: 1.3;
 }
