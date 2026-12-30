@@ -5,17 +5,11 @@ import styles from "./Dialog.module.css";
 
 type DialogProps = {
   title: string;
-  /** The colour of the bar at the top. */
   variant?: "info" | "success" | "warning" | "error";
   children: ReactNode;
-  /** Called when it's closed, with its button or with Escape. */
   onClose: () => void;
 };
 
-/**
- * A message on top of the page, open for as long as it's rendered. The browser
- * keeps the focus inside it, and puts it back where it was afterwards.
- */
 export default function Dialog({
   title,
   variant = "info",

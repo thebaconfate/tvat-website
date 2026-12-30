@@ -2,7 +2,6 @@
   --dialog-color: var(--color-primary);
   width: min(30rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
-  /* The margin reset in Layout.module.css also removes the browser's centring. */
   margin: auto;
   border: none;
   border-top: 6px solid var(--dialog-color);
@@ -36,7 +35,6 @@
   text-align: center;
 }
 
-/* Keeps the blank lines of a message. */
 .message {
   white-space: pre-line;
 }
