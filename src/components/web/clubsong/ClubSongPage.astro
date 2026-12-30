@@ -135,10 +135,10 @@ const songs: Song[] = [
   {
     songs.map((song) => (
       <section class={styles.song} id={song.id}>
-        <header>
+        <hgroup>
           <h2>{song.title}</h2>
           <p>{song.credits}</p>
-        </header>
+        </hgroup>
         <ol>
           {song.verses.map((verse, i) => {
             const last = i === song.verses.length - 1;
