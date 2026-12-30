@@ -9,13 +9,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-${{ github.event.workflow_run.head_branch }}
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
@@ -84,7 +83,6 @@ jobs:
               echo "::error::git merge failed with exit code $status"
               exit 1
             fi
-            # Compare before pushing: the push moves origin/test to HEAD.
             changed=true
             if git diff --quiet origin/test HEAD; then
               changed=false
