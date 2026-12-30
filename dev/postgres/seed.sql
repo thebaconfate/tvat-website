@@ -1,6 +1,7 @@
--- Reference data for a local development database, loaded after initialize-postgres.sql
--- when the Docker volume is first created. No personal data: customers, orders and users
--- start empty. For a copy of production instead, run scripts/db-pull.sh.
+-- Reference data for a local development database, loaded after the starting schema
+-- (migrations/2026-01-01-initial-schema.sql) when the Docker volume is first created.
+-- No personal data: customers, orders and users start empty. For a copy of production
+-- instead, run scripts/db-pull.sh.
 
 -- Roles and what they may do
 INSERT INTO roles (name) VALUES

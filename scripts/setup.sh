@@ -6,8 +6,9 @@
 #   2. .env: created with local defaults and a generated database password, or checked for
 #      keys that are missing. docs/configuration.md explains every variable.
 #   3. pnpm install --frozen-lockfile
-#   4. The local database (Docker). A new one gets the schema and development data from
-#      dev/postgres/; then the migrations in migrations/ are applied (pnpm db:migrate).
+#   4. The local database (Docker). A new one gets the starting schema (the first migration)
+#      and the development data in dev/postgres/seed.sql; then the migrations in migrations/
+#      are applied (pnpm db:migrate).
 #   5. Optionally a copy of the production data (scripts/db-pull.sh, needs Railway access),
 #      followed by the migrations it doesn't have yet.
 #
@@ -210,7 +211,7 @@ if ! docker compose exec -T -e PGPASSWORD="$(env_get DB_PASSWORD)" \
 fi
 # A volume created with an older schema keeps it: init scripts only run on a new volume.
 if [[ "$(db_query "select count(*) from information_schema.columns where table_name = 'krambambouli_orders' and column_name = 'delivery_fee'")" != 1 ]]; then
-  info "this database has an older schema than dev/postgres/initialize-postgres.sql."
+  info "this database has an older schema than migrations/2026-01-01-initial-schema.sql."
   info "Recreate it with 'docker compose down -v' (deletes the local data) and run this again,"
   info "or replace its data with a copy of production (--pull)."
 fi
