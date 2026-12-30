@@ -23,10 +23,10 @@ const links = [
     section: ROUTES.CODEX.url,
   },
   { label: "Contact", url: ROUTES.CONTACT.url },
+  loggedIn
+    ? { label: "Logout", url: ROUTES.LOGOUT.url }
+    : { label: "Login", url: ROUTES.LOGIN.url },
 ];
-const account = loggedIn
-  ? { label: "Logout", url: ROUTES.LOGOUT.url }
-  : { label: "Login", url: ROUTES.LOGIN.url };
 
 const path = Astro.url.pathname;
 const isCurrent = (section: string) =>
@@ -55,10 +55,5 @@ const isCurrent = (section: string) =>
         </a>
       </li>
     ))}
-    <li>
-      <a class={styles.account} href={account.url}>
-        {account.label}
-      </a>
-    </li>
   </ul>
 </nav>

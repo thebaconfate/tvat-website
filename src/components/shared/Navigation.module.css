@@ -97,17 +97,6 @@
   font-weight: 600;
 }
 
-.list .account {
-  margin-top: 1rem;
-  background-color: var(--color-primary);
-  color: white;
-  text-align: center;
-}
-
-.list .account:hover {
-  background-color: var(--btn-primary-hover-bg);
-}
-
 @media (min-width: 1024px) {
   .toggle,
   .toggleLabel {
@@ -139,10 +128,6 @@
     text-decoration: underline;
     text-decoration-thickness: 3px;
     text-underline-offset: 0.45em;
-  }
-
-  .list .account {
-    margin: 0 0 0 0.5rem;
   }
 }
 

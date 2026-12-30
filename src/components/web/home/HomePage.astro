@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import krambambouli from "@/assets/images/krambambouli_logo_short.jpg";
-import vliegendVat from "@/assets/images/vliegend-vat.jpg";
 import SaintVeCountdown from "@/components/saint-ve-countdown/SaintVeCountdown";
 import button from "@/components/ui/Button.module.css";
 import { ROUTES } from "@/lib/routes";
@@ -37,14 +36,6 @@ const highlights: Highlight[] = [
     image: "/codexkennis-challenge-pin.svg",
     imageClass: styles.codex,
   },
-  {
-    title: "Clublied",
-    text: "Onze kreet en ons clublied, op de melodie van 'Le grenadier de Flandre'.",
-    link: "Zing mee",
-    url: ROUTES.CLUBSONG.url,
-    image: "/tvat-55-jr-lustrumpin.svg",
-    imageClass: styles.clubsong,
-  },
 ];
 const locale = getLocale(Astro.request);
 ---
@@ -57,7 +48,7 @@ const locale = getLocale(Astro.request);
     <div class={styles.intro}>
       <h1>'t VAT</h1>
       <p class={styles.motto}>Pro ambiantia et joewissantia</p>
-      <p>Brusselse studentenkring sinds 1969</p>
+      <p class={styles.since}>Brusselse folklorekring sinds 1969</p>
       <div class={styles.actions}>
         <a
           class={`${button.button} ${button.primary}`}
@@ -72,43 +63,18 @@ const locale = getLocale(Astro.request);
     </div>
   </section>
 
-  <div class={styles.agenda}>
-    <section>
-      <h2>Opkomende activiteiten</h2>
-      <div class={styles.activities}>
-        <UpcomingActivities amount={3} locale={locale} client:load />
-      </div>
-    </section>
-    <section>
-      <h2>Aftellen naar Saint-Vé</h2>
-      <SaintVeCountdown client:load />
-    </section>
-  </div>
-
-  <section class={styles.about}>
-    <Image
-      src={vliegendVat}
-      alt="Tekening van het vliegende vat, met het motto Pro ambiantia et joewissantia"
-      width={800}
-    />
-    <div>
-      <h2>Meer gilde dan studentenkring</h2>
-      <p>
-        't VAT lijkt in de praktijk meer op een gilde of orde dan op een gewone
-        studentenkring. Sinds onze oprichting in maart 1969 draait het bij ons
-        om de sfeer van de studentenfolklore en om ieders codexkennis.
-      </p>
-      <p>
-        Je kan je niet zelf inschrijven: elk jaar kiest het bestuur zo'n tien
-        tot twintig uitverkorenen, die zich een academiejaar lang bewijzen als
-        Vatschacht.
-      </p>
-      <a href={ROUTES.ABOUT_US.url}>Lees meer over 't VAT</a>
+  <section class={styles.row}>
+    <h2>Opkomende activiteiten</h2>
+    <div class={styles.activities}>
+      <UpcomingActivities amount={3} locale={locale} client:load />
     </div>
   </section>
 
+  <section class={`${styles.row} ${styles.countdown}`}>
+    <SaintVeCountdown client:load />
+  </section>
+
   <section class={styles.highlights}>
-    <h2>Van bij ons</h2>
     <ul>
       {highlights.map(({ title, text, link, url, image, imageClass }) => (
         <li>
@@ -120,7 +86,7 @@ const locale = getLocale(Astro.request);
             )}
           </div>
           <div class={styles.highlightText}>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <p>{text}</p>
             <a href={url}>{link}</a>
           </div>

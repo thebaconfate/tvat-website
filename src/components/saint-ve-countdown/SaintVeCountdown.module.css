@@ -1,12 +1,25 @@
-.countdown {
+.intro {
   display: grid;
-  gap: 1rem;
+  align-content: center;
+  gap: 0.25rem;
+}
+
+/* Keeps its line while the date isn't known yet. */
+.date {
+  min-height: 1.4em;
+  color: black;
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
 }
 
 .rings {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 9rem));
-  justify-content: space-evenly;
+  justify-content: center;
   gap: 1.25rem;
 }
 
@@ -48,8 +61,18 @@
   line-height: 1.1;
 }
 
-/* Keeps its line while the date isn't known yet. */
-.date {
-  min-height: 1.55em;
-  text-align: center;
+/* One row, over the full width of its column. */
+@media (min-width: 768px) {
+  .rings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .value {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .label span:last-child {
+    font-size: clamp(0.8125rem, 1.3vw, 1rem);
+  }
 }

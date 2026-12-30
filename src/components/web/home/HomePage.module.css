@@ -1,28 +1,17 @@
 .main {
-  --gutter: max(1.25rem, calc((100vw - 72rem) / 2));
-  --green: var(--color-success);
-  --purple: var(--color-primary);
-  --red: var(--color-danger);
+  --gutter: max(1.25rem, calc((100vw - 68rem) / 2));
+  --tint: rgb(243, 238, 248);
   flex: 1;
   line-height: 1.55;
 }
 
 .main h2 {
-  color: var(--purple);
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  line-height: 1.2;
+  color: var(--color-primary);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  line-height: 1.25;
 }
 
-/* The text links; the button in the banner has its own look. */
-.about a,
-.highlights a {
-  display: inline-block;
-  padding-block: 0.5rem;
-  color: var(--purple);
-  font-weight: 600;
-}
-
-/* Banner: the club's colours, with purple wide enough to carry all the text. */
+/* Banner: the club's colours, softened on purpose, so its text is dark. */
 .hero {
   display: flex;
   flex-direction: column;
@@ -33,14 +22,14 @@
   text-align: center;
   background: linear-gradient(
     135deg,
-    var(--green) 0 14%,
-    var(--purple) 14% 86%,
-    var(--red) 86%
+    rgb(54, 149, 34, 0.6) 0 24%,
+    rgb(100, 53, 152, 0.6) 24% 76%,
+    rgb(175, 36, 36, 0.6) 76%
   );
 }
 
 .monogram {
-  width: clamp(6.5rem, 18vw, 13rem);
+  width: clamp(6.5rem, 16vw, 11.5rem);
 }
 
 .monogram svg {
@@ -54,9 +43,10 @@
 }
 
 .intro h1,
-.intro p,
+.intro .motto,
+.intro .since,
 .intro .heroLink {
-  color: white;
+  color: black;
 }
 
 .intro h1 {
@@ -64,17 +54,13 @@
   line-height: 1;
 }
 
-.intro .motto {
-  color: var(--color-warning);
+.motto {
   font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
   font-weight: 600;
   line-height: 1.3;
 }
 
 .actions {
-  --btn-primary-bg: var(--color-warning);
-  --btn-primary-hover-bg: white;
-  --btn-primary-text: rgb(60, 28, 97);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -87,76 +73,67 @@
   padding-block: 0.65rem;
 }
 
-.actions a:focus-visible {
-  outline-color: white;
-}
-
-/* Activities and countdown */
-.agenda {
+/* A section: its heading, with the content below it or, on wide screens, next to it. */
+.row {
   display: grid;
-  gap: 3rem;
-  padding: 3rem var(--gutter);
-}
-
-.agenda > section {
-  display: grid;
-  align-content: start;
   gap: 1.5rem;
-  min-width: 0;
+  padding: 2.5rem var(--gutter);
 }
 
 /* Room for three activities, so the page doesn't jump when they arrive. */
 .activities {
   display: grid;
   align-content: start;
-  min-height: 21rem;
+  min-height: 17rem;
 }
 
 .activities article {
   display: grid;
   grid-template-columns: 4rem minmax(0, 1fr);
-  gap: 1rem;
+  align-items: center;
+  gap: 1.25rem;
   padding-block: 1rem;
-  border-top: 1px solid rgba(100, 53, 152, 0.25);
 }
 
-.activities article ul {
-  list-style: none;
+.activities article + article {
+  border-top: 1px solid rgba(100, 53, 152, 0.25);
 }
 
 .activities article h3 {
   color: black;
+  font-size: 1.25rem;
   line-height: 1.3;
 }
 
-/* About */
-.about {
-  display: grid;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 3rem var(--gutter);
-  border-top: 1px solid rgba(100, 53, 152, 0.25);
+/*
+ * The date, time and place on one line, with dots between them. Each dot hangs
+ * to the left of its item, so at the start of a line it's cut off.
+ */
+.activities article ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  overflow: clip;
+  list-style: none;
 }
 
-.about img {
-  width: min(100%, 24rem);
-  height: auto;
-  margin-inline: auto;
+.activities article li {
+  position: relative;
 }
 
-.about > div {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
-  max-width: 38rem;
+.activities article li::before {
+  content: "·";
+  position: absolute;
+  left: -0.75rem;
 }
 
-/* Krambambouli, codex and club song */
+.countdown {
+  background-color: var(--tint);
+}
+
+/* Krambambouli and the codex challenge */
 .highlights {
-  display: grid;
-  gap: 1.5rem;
-  padding: 3rem var(--gutter) 4rem;
-  background-color: rgb(243, 238, 248);
+  padding: 2.5rem var(--gutter) 3.5rem;
 }
 
 .highlights ul {
@@ -170,12 +147,12 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 8px;
-  background-color: white;
+  background-color: var(--tint);
 }
 
 /* min-height: otherwise a tall picture makes it taller than the ratio. */
 .picture {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   min-height: 0;
 }
 
@@ -188,17 +165,12 @@
 
 .krambambouli img {
   object-fit: cover;
-  object-position: 50% 42%;
+  object-position: 50% 38%;
 }
 
 .codex {
   padding: 1.25rem;
-  background-color: var(--color-warning);
-}
-
-.clubsong {
-  padding: 1.25rem;
-  background-color: var(--green);
+  background-color: rgb(54, 149, 34, 0.6);
 }
 
 .highlightText {
@@ -210,26 +182,28 @@
   padding: 1.25rem;
 }
 
-.highlightText h3 {
-  color: black;
-  font-size: 1.25rem;
+.highlightText h2 {
+  font-size: 1.375rem;
 }
 
 .highlightText a {
   margin-top: auto;
+  padding-block: 0.5rem;
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 @media (min-width: 768px) {
   .hero {
     flex-direction: row;
-    gap: clamp(2.5rem, 6vw, 6rem);
-    min-height: 26rem;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    min-height: 23rem;
     text-align: left;
     background: linear-gradient(
       135deg,
-      var(--green) 0 24%,
-      var(--purple) 24% 76%,
-      var(--red) 76%
+      rgb(54, 149, 34, 0.6) 0 30%,
+      rgb(100, 53, 152, 0.6) 30% 70%,
+      rgb(175, 36, 36, 0.6) 70%
     );
   }
 
@@ -237,19 +211,22 @@
     justify-content: flex-start;
   }
 
-  .agenda {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    padding-block: 4rem;
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-block: 3.5rem;
   }
 
-  .about {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    padding-block: 4rem;
+  /* Level with the name of the first activity. */
+  .row > h2 {
+    padding-top: 1rem;
+  }
+
+  .highlights {
+    padding-block: 3.5rem 4.5rem;
   }
 
   .highlights ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
