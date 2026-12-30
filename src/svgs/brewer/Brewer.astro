@@ -234,15 +234,30 @@ const bend =
         .join(" "),
     );
 
-// The ring of candles in empty bottles: where each one stands, its size (smaller is
-// further away), how much of the candle is left, and whether the glass is dark.
+// Seven candles in empty bottles, evenly spaced on a circle around the pot. We look at it
+// from the side, so the circle is flat and the bottles at the back are smaller. The
+// seventh stands right behind the pot, where nobody can see it.
 const CANDLES = [
-  { x: 438, y: 1412, size: 0.54, left: 170, dark: true },
-  { x: 1082, y: 1414, size: 0.54, left: 190, dark: false },
-  { x: 506, y: 1594, size: 0.86, left: 185, dark: false },
-  { x: 1146, y: 1546, size: 0.74, left: 150, dark: true },
-  { x: 1300, y: 1622, size: 0.86, left: 24, dark: false },
-];
+  { place: 0.5, left: 96, dark: false },
+  { place: -0.5, left: 82, dark: true },
+  { place: 1.5, left: 128, dark: true },
+  { place: -1.5, left: 140, dark: false },
+  { place: 2.5, left: 140, dark: false },
+  { place: -2.5, left: 124, dark: true },
+].map(({ place, ...candle }) => {
+  const angle = (TURN * place) / 7;
+  const y = 1468 + 165 * Math.cos(angle);
+  const size = 0.6 + (y - 1365) * 0.0011;
+  const x = 834 + 315 * Math.sin(angle);
+  return {
+    ...candle,
+    size,
+    inFront: Math.abs(place) < 1,
+    transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(3)}) translate(-597 -1356)`,
+  };
+});
+const candleFlame = (left: number) =>
+  `M597 ${1088 - left}c10 16 14 23 14 32a14 14 0 0 1-28 0c0-9 6-16 14-32Z`;
 
 // Stirring: the hand goes round, and everything on it is worked out from that one movement.
 const STIR = 3.2;
@@ -301,7 +316,7 @@ const potShade = hatch(
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 1025 1200"
+  viewBox="0 0 1040 1205"
   role="img"
   aria-labelledby="brewer-title"
   class={className}
@@ -312,7 +327,7 @@ const potShade = hatch(
   stroke-linejoin="round"
 >
   <title id="brewer-title">Een Vatter met pet roert in een dampende ketel krambambouli op een houtvuur. In zijn andere hand houdt hij de vlag van 't VAT vast. Rond de ketel staan een fles wijn en een kring van lege flessen met brandende kaarsen erin.</title>
-  <g transform="translate(-410 -440)">
+  <g transform="translate(-398 -440)">
     <g>
       <path d="M1128 498L1034 922M1021 993L1018 1006" stroke-width="13" />
       <path
@@ -372,82 +387,111 @@ const potShade = hatch(
       />
     </g>
 
-    <g>
-      <ellipse cx="834" cy="1042" rx="209" ry="64" />
-      <ellipse cx="836" cy="1036" rx="170" ry="43" stroke-width="6" />
-      <path
-        d="M632 1064L605 1108L650 1158Q664 1180 657 1206Q640 1254 646 1282Q654 1304 676 1320Q750 1362 834 1362Q920 1362 994 1320Q1018 1302 1023 1262Q1022 1226 1011 1192Q1006 1172 1018 1156L1047 1112L1030 1064"
-        stroke-width="8"
-      />
-      <path
-        d="M647 1077L660 1112L656 1140L626 1108ZM1015 1081L1028 1114L1006 1141L1002 1112Z"
-        stroke-width="6"
-      />
-      <path d="M676 1322L652 1388L668 1414L712 1340M994 1322L1030 1378L1014 1396L958 1340M794 1362L814 1450H834L850 1362" />
-      <path d={potGleam} stroke-width="2" />
-      <path d={potShade} stroke-width="2" />
-    </g>
-
-    <g>
-      <path
-        class={styles.gleam}
-        d="M676 1037C678 1012 740 999 806 996C776 1003 762 1012 738 1014C702 1020 694 1034 706 1052C686 1050 676 1044 676 1037Z"
-        fill="currentColor"
+    <!-- the drawing has no background, so what stands behind the front candles is cut away -->
+    <mask
+      id="brewer-behind-candles"
+      maskUnits="userSpaceOnUse"
+      x="398"
+      y="440"
+      width="1040"
+      height="1205"
+    >
+      <rect
+        x="398"
+        y="440"
+        width="1040"
+        height="1205"
+        fill="white"
         stroke="none"
       />
-      <path
-        class={styles.gleam}
-        d="M996 1036C992 1018 958 1006 916 1001C918 1022 930 1028 950 1028C954 1044 944 1054 930 1062C968 1060 994 1050 996 1036Z"
-        fill="currentColor"
-        stroke="none"
-      />
-      <path
-        class={styles.swirl}
-        pathLength="100"
-        d="M948 1038A112 25 0 1 1 724 1038A112 25 0 1 1 948 1038"
-        stroke-width="4"
-      />
-      <path
-        class={`${styles.swirl} ${styles.inner}`}
-        pathLength="100"
-        d="M906 1040A70 15 0 1 1 766 1040A70 15 0 1 1 906 1040"
-        stroke-width="3.5"
-      />
-    </g>
-
-    <g stroke-width="5">
-      <Wave
-        at={bend(
-          "M838 802Q808 798 806 812Q808 822 822 826Q836 834 838 860L843 920M838 802Q846 830 848 870L852 921M845 985L846 1040M855 984L857 1040",
-          spoon,
-        )}
-        seconds={STIR}
-      />
-      <Wave
-        at={bend("M843 1042L861 1042", spoon)}
-        seconds={STIR}
-        stroke-width="8"
-      />
-      <Wave at={bend(HAND, hand)} seconds={STIR} />
-      <Wave at={bend(FINGERS, hand)} seconds={STIR} stroke-width="3.5" />
-      <Wave
-        at={bend(
-          "M734 884L756 926L785 968Q804 965 819 971M793 880L816 909L836 918M801 890Q784 906 768 944M816 909L799 928L785 968",
-          sleeve,
-        )}
-        seconds={STIR}
-      />
-    </g>
-
-    <g fill="currentColor" fill-rule="evenodd" stroke="none">
-      {FLAMES.map((shape) => (
-        <path class={styles.flame} d={flame(shape)} />
+      {CANDLES.filter(({ inFront }) => inFront).map(({ transform, left }) => (
+        <path
+          transform={transform}
+          d={`M585 1196L565 1240V1346Q598 1360 630 1346V1240L609 1196V${1134 - left}H585Z${candleFlame(left)}`}
+          fill="black"
+          stroke="black"
+          stroke-width="16"
+        />
       ))}
-    </g>
-    <path d="M646 1442L1018 1472M650 1474L1022 1440" stroke-width="17" />
-    <path d="M640 1482H1030" stroke-width="5" />
+    </mask>
+    <g mask="url(#brewer-behind-candles)">
+      <g>
+        <ellipse cx="834" cy="1042" rx="209" ry="64" />
+        <ellipse cx="836" cy="1036" rx="170" ry="43" stroke-width="6" />
+        <path
+          d="M632 1064L605 1108L650 1158Q664 1180 657 1206Q640 1254 646 1282Q654 1304 676 1320Q750 1362 834 1362Q920 1362 994 1320Q1018 1302 1023 1262Q1022 1226 1011 1192Q1006 1172 1018 1156L1047 1112L1030 1064"
+          stroke-width="8"
+        />
+        <path
+          d="M647 1077L660 1112L656 1140L626 1108ZM1015 1081L1028 1114L1006 1141L1002 1112Z"
+          stroke-width="6"
+        />
+        <path d="M676 1322L652 1388L668 1414L712 1340M994 1322L1030 1378L1014 1396L958 1340M794 1362L814 1450H834L850 1362" />
+        <path d={potGleam} stroke-width="2" />
+        <path d={potShade} stroke-width="2" />
+      </g>
 
-    <g transform="translate(-22 124)" stroke-width="6">
+      <g>
+        <path
+          class={styles.gleam}
+          d="M676 1037C678 1012 740 999 806 996C776 1003 762 1012 738 1014C702 1020 694 1034 706 1052C686 1050 676 1044 676 1037Z"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path
+          class={styles.gleam}
+          d="M996 1036C992 1018 958 1006 916 1001C918 1022 930 1028 950 1028C954 1044 944 1054 930 1062C968 1060 994 1050 996 1036Z"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path
+          class={styles.swirl}
+          pathLength="100"
+          d="M948 1038A112 25 0 1 1 724 1038A112 25 0 1 1 948 1038"
+          stroke-width="4"
+        />
+        <path
+          class={`${styles.swirl} ${styles.inner}`}
+          pathLength="100"
+          d="M906 1040A70 15 0 1 1 766 1040A70 15 0 1 1 906 1040"
+          stroke-width="3.5"
+        />
+      </g>
+
+      <g stroke-width="5">
+        <Wave
+          at={bend(
+            "M838 802Q808 798 806 812Q808 822 822 826Q836 834 838 860L843 920M838 802Q846 830 848 870L852 921M845 985L846 1040M855 984L857 1040",
+            spoon,
+          )}
+          seconds={STIR}
+        />
+        <Wave
+          at={bend("M843 1042L861 1042", spoon)}
+          seconds={STIR}
+          stroke-width="8"
+        />
+        <Wave at={bend(HAND, hand)} seconds={STIR} />
+        <Wave at={bend(FINGERS, hand)} seconds={STIR} stroke-width="3.5" />
+        <Wave
+          at={bend(
+            "M734 884L756 926L785 968Q804 965 819 971M793 880L816 909L836 918M801 890Q784 906 768 944M816 909L799 928L785 968",
+            sleeve,
+          )}
+          seconds={STIR}
+        />
+      </g>
+
+      <g fill="currentColor" fill-rule="evenodd" stroke="none">
+        {FLAMES.map((shape) => (
+          <path class={styles.flame} d={flame(shape)} />
+        ))}
+      </g>
+      <path d="M646 1442L1018 1472M650 1474L1022 1440" stroke-width="17" />
+      <path d="M640 1482H1030" stroke-width="5" />
+    </g>
+
+    <g transform="translate(-162 96)" stroke-width="6">
       <path d="M585 1148H606V1163H585Z" fill="currentColor" />
       <path d="M588 1163L587 1208L570 1232L569 1262L573 1346Q601 1360 630 1346L630 1262L627 1232L608 1208L605 1163" />
       <path
@@ -462,10 +506,10 @@ const potShade = hatch(
     </g>
 
     <g>
-      {CANDLES.map(({ x, y, size, left, dark }) => (
+      {CANDLES.map(({ transform, size, left, dark }) => (
         <g
           class={styles.candle}
-          transform={`translate(${x} ${y}) scale(${size}) translate(-597 -1356)`}
+          transform={transform}
           stroke-width={4.5 / size}
         >
           {dark ? (
@@ -491,7 +535,7 @@ const potShade = hatch(
           <path d={`M597 ${1138 - left}v-10`} />
           <path
             class={styles.light}
-            d={`M597 ${1132 - left - 44}c10 16 14 23 14 32a14 14 0 0 1-28 0c0-9 6-16 14-32Z`}
+            d={candleFlame(left)}
             fill="currentColor"
             stroke="none"
           />
