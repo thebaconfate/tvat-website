@@ -1,0 +1,24 @@
+/* Button.module.css hides its text after the same 300 ms. */
+.spinner {
+  flex-shrink: 0;
+  animation:
+    spin 1s linear infinite,
+    appear 0s 300ms backwards;
+}
+
+/* Layout.module.css gives every element the text colour, also inside the icon. */
+.spinner * {
+  color: inherit;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
