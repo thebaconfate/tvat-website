@@ -70,7 +70,7 @@ footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 1.5rem 3rem;
   /* Lines up with the homepage's content. */
   padding: 2rem max(1.25rem, calc((100vw - 68rem) / 2));
@@ -86,6 +86,7 @@ footer a {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-inline: auto;
 }
 
 .crest {
@@ -110,7 +111,6 @@ footer .motto {
 .socials {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.25rem 1.75rem;
   list-style: none;
 }
@@ -147,10 +147,10 @@ footer .motto {
   fill: white;
 }
 
-/* Wide enough for one row */
-@media (min-width: 1024px) {
-  footer {
-    justify-content: space-between;
+/* Centred on phones only */
+@media (min-width: 768px) {
+  .club {
+    margin-inline: 0;
   }
 }
 
