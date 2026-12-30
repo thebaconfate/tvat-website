@@ -19,7 +19,6 @@
   --btn-primary-hover-bg: rgb(80, 40, 125);
   --btn-primary-text: white;
 
-
   --color-success-bg: rgba(54, 149, 34, 0.1);
   --color-success-text: rgb(54, 149, 34);
 
@@ -69,11 +68,82 @@ body {
 
 footer {
   display: flex;
-  justify-content: space-evenly;
-  height: 10rem;
-  background-color: lightyellow;
+  flex-wrap: wrap;
   align-items: center;
-  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  /* Lines up with the homepage's content. */
+  padding: 2rem max(1.25rem, calc((100vw - 68rem) / 2));
+  background-color: rgb(60, 28, 97);
+}
+
+footer p,
+footer a {
+  color: white;
+}
+
+.club {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.crest {
+  flex-shrink: 0;
+  width: 3.5rem;
+}
+
+.crest svg {
+  display: block;
+  width: 100%;
+}
+
+.clubName {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+footer .motto {
+  color: var(--color-warning);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  list-style: none;
+}
+
+.socials a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.6rem;
+  text-decoration: none;
+}
+
+.socials a:hover {
+  text-decoration: underline;
+}
+
+.socials a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+/* The icons are drawn in the text colour: Facebook and Instagram filled, the envelope as lines. */
+.socials svg {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.socials svg * {
+  color: white;
+}
+
+.socials svg[role="img"] path {
+  fill: white;
 }
 
 .page {
@@ -100,20 +170,4 @@ footer {
     --logo-width: 4rem;
     --standard-padding: 1rem;
   }
-
-  footer {
-    justify-content: space-around;
-    flex-direction: row;
-  }
-}
-
-.socialsContainer {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  align-items: center;
-}
-
-.socialsContainer a > * {
-  width: 1.5rem;
 }
