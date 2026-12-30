@@ -5,10 +5,9 @@ import Wine from "@/svgs/Wine.astro";
 import EmptyPot from "@/svgs/EmptyPot.astro";
 import button from "@/components/ui/Button.module.css";
 import { ROUTES } from "@/lib/routes";
-import { Image } from "astro:assets";
-import banner from "@/assets/images/banner.jpg";
 import styles from "./KrambambouliPage.module.css";
 import KrambambouliForm from "./KrambambouliForm";
+import Brewer from "@/svgs/brewer/Brewer.astro";
 import type {
   DeliveryZoneData,
   KrambambouliProductData,
@@ -53,28 +52,31 @@ const closed = !errors && !formActive;
     </section>
   </main>
 ) : (
-  <main class={styles.contentContainer}>
-    <picture class={styles.brouwersImageContainer}>
-      <Image src={banner} alt="brouwers aan het werk" class={styles.brouwers} />
-    </picture>
-    <div class={styles.content}>
-      <ul class={styles.introText}>
-        <li class={styles.rowContainer}>
-          <Cookbook />
-          <p>
-            Krambambouli is een drank op basis van wijn, rum, en een heleboel
-            geheime ingrediënten.
-          </p>
-        </li>
-        <li class={styles.rowContainer}>
-          <Expertise />
-          <p>Wordt met liefde en expertise door 't VAT gebrouwen.</p>
-        </li>
-        <li class={styles.rowContainer}>
-          <Wine />
-          <p>Bevat meer dan 15% procent alcohol en wordt warm gedronken.</p>
-        </li>
-      </ul>
+  <main class={styles.bannerMain}>
+    <section class={`${styles.hero} ${styles.brewing}`}>
+      <div>
+        <h1>Krambambouli</h1>
+        <ul class={styles.introText}>
+          <li class={styles.rowContainer}>
+            <Cookbook />
+            <p>
+              Krambambouli is een drank op basis van wijn, rum, en een heleboel
+              geheime ingrediënten.
+            </p>
+          </li>
+          <li class={styles.rowContainer}>
+            <Expertise />
+            <p>Wordt met liefde en expertise door 't VAT gebrouwen.</p>
+          </li>
+          <li class={styles.rowContainer}>
+            <Wine />
+            <p>Bevat meer dan 15% procent alcohol en wordt warm gedronken.</p>
+          </li>
+        </ul>
+      </div>
+      <Brewer class={styles.brewer} />
+    </section>
+    <div class={styles.contentContainer}>
       {errors ? (
         <div class={styles.altMessage}>
           Something went wrong, contact the administrator...

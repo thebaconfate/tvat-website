@@ -1,0 +1,213 @@
+.swirl {
+  stroke-dasharray: 22 11 9 58;
+}
+
+.inner {
+  stroke-dasharray: 30 20 14 36;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hand {
+    animation: hand 3.2s linear infinite;
+  }
+
+  /* From the elbow. */
+  .forearm {
+    transform-origin: 768px 890px;
+    animation: forearm 3.2s linear infinite;
+  }
+
+  /* In his grip. */
+  .spoon {
+    transform-origin: 850px 950px;
+    animation: spoon 3.2s linear infinite;
+  }
+
+  .swirl {
+    animation: swirl 6.4s linear infinite;
+  }
+
+  .inner {
+    animation-duration: 3.2s;
+  }
+
+  .gleam {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gleam 1.6s ease-in-out infinite alternate;
+  }
+
+  .gleam:nth-child(2) {
+    animation-direction: alternate-reverse;
+  }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flicker 0.55s ease-in-out infinite alternate;
+  }
+
+  .flame:nth-child(2n) {
+    animation-duration: 0.7s;
+    animation-delay: -0.3s;
+  }
+
+  .flame:nth-child(3n) {
+    animation-duration: 0.45s;
+    animation-delay: -0.2s;
+  }
+}
+
+/*
+ * Stirring. The hand goes round in an ellipse of 18 by 6. In the same steps the forearm
+ * turns and stretches so that its end stays on the hand: change these two together.
+ */
+@keyframes hand {
+  0% {
+    transform: translate(18px, 0px);
+  }
+  8.33% {
+    transform: translate(15.6px, 3px);
+  }
+  16.67% {
+    transform: translate(9px, 5.2px);
+  }
+  25% {
+    transform: translate(0px, 6px);
+  }
+  33.33% {
+    transform: translate(-9px, 5.2px);
+  }
+  41.67% {
+    transform: translate(-15.6px, 3px);
+  }
+  50% {
+    transform: translate(-18px, 0px);
+  }
+  58.33% {
+    transform: translate(-15.6px, -3px);
+  }
+  66.67% {
+    transform: translate(-9px, -5.2px);
+  }
+  75% {
+    transform: translate(0px, -6px);
+  }
+  83.33% {
+    transform: translate(9px, -5.2px);
+  }
+  91.67% {
+    transform: translate(15.6px, -3px);
+  }
+  100% {
+    transform: translate(18px, 0px);
+  }
+}
+
+@keyframes forearm {
+  0% {
+    transform: rotate(-5.23deg) scale(1.148);
+  }
+  8.33% {
+    transform: rotate(-3.35deg) scale(1.143);
+  }
+  16.67% {
+    transform: rotate(-0.57deg) scale(1.102);
+  }
+  25% {
+    transform: rotate(2.64deg) scale(1.036);
+  }
+  33.33% {
+    transform: rotate(5.57deg) scale(0.963);
+  }
+  41.67% {
+    transform: rotate(7.3deg) scale(0.901);
+  }
+  50% {
+    transform: rotate(6.96deg) scale(0.863);
+  }
+  58.33% {
+    transform: rotate(4.45deg) scale(0.861);
+  }
+  66.67% {
+    transform: rotate(0.7deg) scale(0.898);
+  }
+  75% {
+    transform: rotate(-2.83deg) scale(0.966);
+  }
+  83.33% {
+    transform: rotate(-5.14deg) scale(1.045);
+  }
+  91.67% {
+    transform: rotate(-5.9deg) scale(1.112);
+  }
+  100% {
+    transform: rotate(-5.23deg) scale(1.148);
+  }
+}
+
+@keyframes spoon {
+  0% {
+    transform: rotate(-5.04deg);
+  }
+  8.33% {
+    transform: rotate(-4.36deg);
+  }
+  16.67% {
+    transform: rotate(-2.52deg);
+  }
+  25% {
+    transform: rotate(0deg);
+  }
+  33.33% {
+    transform: rotate(2.52deg);
+  }
+  41.67% {
+    transform: rotate(4.36deg);
+  }
+  50% {
+    transform: rotate(5.04deg);
+  }
+  58.33% {
+    transform: rotate(4.36deg);
+  }
+  66.67% {
+    transform: rotate(2.52deg);
+  }
+  75% {
+    transform: rotate(0deg);
+  }
+  83.33% {
+    transform: rotate(-2.52deg);
+  }
+  91.67% {
+    transform: rotate(-4.36deg);
+  }
+  100% {
+    transform: rotate(-5.04deg);
+  }
+}
+
+@keyframes swirl {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes gleam {
+  from {
+    transform: scale(0.97, 0.9);
+  }
+  to {
+    transform: scale(1.02, 1.05);
+  }
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1, 0.8) skewX(4deg);
+  }
+  to {
+    transform: scale(0.94, 1.14) skewX(-4deg);
+  }
+}
