@@ -1,5 +1,5 @@
 ---
-import BrewingLoader from "./BrewingLoader.astro";
+import BrewingLoader from "@/components/ui/BrewingLoader";
 import styles from "./KrambambouliPage.module.css";
 ---
 
@@ -7,7 +7,7 @@ import styles from "./KrambambouliPage.module.css";
   <section class={styles.hero}>
     <div>
       <h1>Krambambouli</h1>
-      <BrewingLoader label="De ketel wordt opgewarmd…" />
+      <BrewingLoader size="large">De ketel wordt opgewarmd…</BrewingLoader>
     </div>
   </section>
 </main>

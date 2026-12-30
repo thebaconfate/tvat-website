@@ -7,9 +7,22 @@
 
 .icon {
   flex: none;
+  overflow: visible;
+}
+
+.small {
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.small .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.large .icon {
   width: 4.5rem;
   height: 4.5rem;
-  overflow: visible;
 }
 
 .icon,

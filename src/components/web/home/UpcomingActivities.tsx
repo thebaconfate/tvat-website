@@ -1,6 +1,6 @@
 import { useList } from "@/components/shared/hooks/useList";
 import LoadError from "@/components/ui/LoadError";
-import Loading from "@/components/ui/Loading";
+import BrewingLoader from "@/components/ui/BrewingLoader";
 import ActivityItem from "@/components/web/activities/ActivityItem";
 import { activitiesApi } from "@/lib/client/activities/activities.api";
 import { httpErrorMessage } from "@/lib/utils";
@@ -24,7 +24,7 @@ export default function UpcomingActivities({ amount, locale }: Props) {
     refetch,
   } = useList(activitiesApi, { initialFilters });
 
-  if (loading) return <Loading>Activiteiten laden…</Loading>;
+  if (loading) return <BrewingLoader>Activiteiten laden…</BrewingLoader>;
   if (error != null)
     return (
       <LoadError
