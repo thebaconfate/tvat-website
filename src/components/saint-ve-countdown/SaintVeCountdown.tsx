@@ -16,7 +16,6 @@ function createStVDate(today: Date) {
       : thisYearNormalStartDate;
   const sunday = 0;
   const saturday = 6;
-  // In the weekend, it's celebrated on the Friday before.
   if (normalDate.getDay() === sunday) normalDate.setDate(day - 2);
   else if (normalDate.getDay() === saturday) normalDate.setDate(day - 1);
   const endDate = new Date(normalDate);
@@ -55,9 +54,7 @@ const UNITS = [
   { key: "seconds", label: "seconden", max: 59, color: "var(--color-danger)" },
 ] as const;
 
-/** Counts down to the next Saint-Vé: a ring for each unit that fills up as it gets closer, and its date. */
 export default function SaintVeCountdown() {
-  // Unknown until it runs in the browser: the server's clock and time zone can differ.
   const [now, setNow] = useState<Date>();
 
   useEffect(() => {
