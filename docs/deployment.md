@@ -39,8 +39,9 @@ other way around.
 
 After every successful production deploy, **Deploy to railway** merges `main` into `test` and
 deploys test (its `sync-test` job). So `test` moves on by itself: pull it before merging into
-it. When `main` and `test` conflict, nothing is merged or deployed; the job opens an issue
-labelled `test-sync`, assigned to whoever has commits on `test` that aren't on `main` and
+it. The job merges with git itself: GitHub's merge API reported conflicts that weren't there when a
+branch had been merged into `test` before `main`. When `main` and `test` really conflict, nothing is
+merged or deployed; the job opens an issue that names the files, labelled `test-sync`, assigned to whoever has commits on `test` that aren't on `main` and
 whoever merged into `main`, and comments on it while the conflict lasts. Merge `main` into
 `test` by hand (or reset `test`) to resolve it; the next automatic merge closes the issue. This
 merge is pushed with the workflow's own token, which doesn't start Build, so the job deploys
