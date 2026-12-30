@@ -38,7 +38,9 @@ other way around.
 4. Open the PR from the feature branch to `main`.
 
 After every successful production deploy, **Deploy to railway** merges `main` into `test` and
-deploys test (its `sync-test` job). So `test` moves on by itself: pull it before merging into
+deploys test (its `sync-test` job). When the merge leaves `test`'s files as they were, for
+instance because the branch was merged into `test` before its PR reached `main`, the merge is
+still pushed but test isn't deployed again. So `test` moves on by itself: pull it before merging into
 it. The job merges with git itself: GitHub's merge API reported conflicts that weren't there when a
 branch had been merged into `test` before `main`. When `main` and `test` really conflict, nothing is
 merged or deployed; the job opens an issue that names the files, labelled `test-sync`, assigned to whoever has commits on `test` that aren't on `main` and
@@ -47,7 +49,8 @@ whoever merged into `main`, and comments on it while the conflict lasts. Merge `
 merge is pushed with the workflow's own token, which doesn't start Build, so the job deploys
 test itself. Railway's build of the `Dockerfile` runs `pnpm build`, so a merge that doesn't
 build still doesn't go live. If the test deploy fails after the merge, re-run the job once the
-cause is fixed: on a re-run it deploys `test` even though there is nothing new to merge.
+cause is fixed: on a re-run it deploys `test` even when there is nothing new to merge or the
+merge changed no files.
 
 When `test` holds work that won't reach `main`, reset it: `git push --force origin main:test`.
 
