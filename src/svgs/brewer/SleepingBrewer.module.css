@@ -7,19 +7,16 @@
   .belly,
   .puddle {
     transform-box: fill-box;
-    animation: 4.5s ease-in-out infinite;
   }
 
   .belly {
     transform-origin: 50% 100%;
-    animation-name: breathe;
+    animation: breathe 4.5s ease-in-out infinite;
   }
 
   .z {
     transform-origin: 0 100%;
-    animation-name: snore;
-    animation-timing-function: ease-out;
-    animation-fill-mode: backwards;
+    animation: snore 4.5s ease-out infinite backwards;
   }
 
   .z:nth-child(2) {
@@ -33,9 +30,7 @@
   /* The last bit is still running out, away from the opening. */
   .puddle {
     transform-origin: 20% 40%;
-    animation-name: seep;
-    animation-duration: 6s;
-    animation-direction: alternate;
+    animation: seep 6s ease-in-out infinite alternate;
   }
 
   .small {
