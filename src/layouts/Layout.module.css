@@ -31,7 +31,7 @@
   --logo-width: 3rem;
 }
 
-header {
+.siteHeader {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -66,7 +66,7 @@ body {
   overflow-x: hidden;
 }
 
-footer {
+.siteFooter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -76,8 +76,8 @@ footer {
   background-color: rgb(60, 28, 97);
 }
 
-footer p,
-footer a {
+.siteFooter p,
+.siteFooter a {
   color: white;
 }
 
@@ -103,7 +103,7 @@ footer a {
   font-weight: 700;
 }
 
-footer .motto {
+.siteFooter .motto {
   color: var(--color-warning);
 }
 
@@ -148,7 +148,7 @@ footer .motto {
 }
 
 @media (min-width: 768px) {
-  footer {
+  .siteFooter {
     flex-wrap: nowrap;
     gap: 1.5rem;
   }
@@ -166,7 +166,7 @@ footer .motto {
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  footer .motto,
+  .siteFooter .motto,
   .socials a {
     font-size: 0.9375rem;
   }
@@ -185,7 +185,7 @@ footer .motto {
 }
 
 @media (min-width: 768px) {
-  header {
+  .siteHeader {
     position: relative;
     z-index: unset;
   }
