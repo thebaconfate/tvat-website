@@ -1,0 +1,22 @@
+.spinner {
+  flex-shrink: 0;
+  animation:
+    spin 1s linear infinite,
+    appear 0s 300ms backwards;
+}
+
+.spinner * {
+  color: inherit;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
