@@ -8,7 +8,7 @@ type BrewingLoaderProps = {
   className?: string;
 };
 
-/** A pot brewing on a burner, with what is loading beside it. */
+/** The pot of the krambambouli brewer on its fire, with what is loading beside it. */
 export default function BrewingLoader({
   children,
   size = "small",
@@ -16,72 +16,59 @@ export default function BrewingLoader({
 }: BrewingLoaderProps) {
   return (
     <p className={cx(styles.loader, styles[size], className)} role="status">
-      <svg viewBox="0 0 64 64" aria-hidden="true" className={styles.icon}>
+      <svg
+        viewBox="484 800 700 700"
+        aria-hidden="true"
+        className={styles.icon}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="24"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <g strokeWidth="22">
+          <path
+            className={styles.steam}
+            pathLength="100"
+            d="M716 960C676 924 758 896 722 858C700 834 716 818 726 806"
+          />
+          <path
+            className={styles.steam}
+            pathLength="100"
+            d="M946 960C986 924 904 896 940 858C962 834 946 818 936 806"
+          />
+        </g>
         <g className={styles.spoon}>
-          <path
-            d="M25 10 L35 31"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <ellipse
-            cx="24"
-            cy="8.5"
-            rx="3"
-            ry="2"
-            transform="rotate(64 24 8.5)"
-            fill="currentColor"
-          />
+          <path d="M806 850L846 1040" />
+          <path d="M800 822L806 850" strokeWidth="46" />
         </g>
-        <g fill="none" stroke="currentColor" strokeWidth="1.6">
-          <circle className={styles.bubble} cx="24" cy="24" r="2" />
-          <circle className={styles.bubble} cx="40" cy="24" r="1.6" />
-          <circle className={styles.bubble} cx="31" cy="24" r="2.4" />
-        </g>
+        <ellipse cx="834" cy="1042" rx="205" ry="62" />
         <path
-          d="M15 31 H49 L48.5 47 Q48.5 50 45.5 50 H18.5 Q15.5 50 15.5 47 Z"
+          d="M676 1050Q834 1004 992 1050Q940 1084 834 1084Q728 1084 676 1050Z"
           fill="currentColor"
+          stroke="none"
         />
-        <rect
-          x="12.5"
-          y="27"
-          width="39"
-          height="4.5"
-          rx="1.6"
-          fill="currentColor"
-        />
-        <path
-          d="M49.5 34 H52 Q53.5 34 53.5 35.5 V37.5 Q53.5 39 52 39 H49.5 M14.5 34 H12 Q10.5 34 10.5 35.5 V37.5 Q10.5 39 12 39 H14.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <g fill="currentColor">
+        <path d="M632 1070L605 1110L650 1160Q664 1180 657 1206Q640 1254 646 1282Q654 1304 676 1320Q750 1362 834 1362Q920 1362 994 1320Q1018 1302 1023 1262Q1022 1226 1011 1192Q1006 1172 1018 1160L1047 1112L1034 1070" />
+        <path d="M668 1330L636 1402M1002 1330L1032 1402" />
+        <g fill="currentColor" stroke="none">
           <path
             className={styles.flame}
-            d="M21 56.4 C21 55.2 22.2 54.2 23 52.9 C23.8 54.2 25 55.2 25 56.4 Z"
+            d="M700 1450C684 1424 716 1416 716 1382C742 1406 756 1424 742 1450Z"
           />
           <path
             className={styles.flame}
-            d="M27.5 56.4 C27.5 55.2 28.7 54.2 29.5 52.9 C30.3 54.2 31.5 55.2 31.5 56.4 Z"
+            d="M762 1450C742 1418 780 1410 786 1384C808 1408 826 1424 808 1450Z"
           />
           <path
             className={styles.flame}
-            d="M34 56.4 C34 55.2 35.2 54.2 36 52.9 C36.8 54.2 38 55.2 38 56.4 Z"
+            d="M856 1450C838 1420 874 1410 876 1382C900 1408 916 1424 900 1450Z"
           />
           <path
             className={styles.flame}
-            d="M40.5 56.4 C40.5 55.2 41.7 54.2 42.5 52.9 C43.3 54.2 44.5 55.2 44.5 56.4 Z"
+            d="M924 1450C908 1424 944 1412 948 1384C970 1408 984 1424 968 1450Z"
           />
         </g>
-        <g fill="none" stroke="currentColor" strokeLinecap="round">
-          <path d="M15.5 51 H48.5" strokeWidth="1.8" />
-          <path d="M16.5 51 V57.5 M47.5 51 V57.5" strokeWidth="1.8" />
-          <path d="M16.5 57.5 H47.5" strokeWidth="2.4" />
-          <path d="M20 58.5 L17.5 63 M44 58.5 L46.5 63" strokeWidth="2" />
-        </g>
+        <path d="M640 1452L1028 1480M640 1480L1028 1452" />
       </svg>
       {children}
     </p>
