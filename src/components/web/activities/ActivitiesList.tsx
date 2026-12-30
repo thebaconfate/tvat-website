@@ -1,7 +1,7 @@
 import { useList } from "@/components/shared/hooks/useList";
 import Input from "@/components/ui/Input";
 import LoadError from "@/components/ui/LoadError";
-import Loading from "@/components/ui/Loading";
+import BrewingLoader from "@/components/ui/BrewingLoader";
 import Pagination from "@/components/ui/Pagination";
 import { activitiesApi } from "@/lib/client/activities/activities.api";
 import type { ActivityFilters } from "@/lib/domain/activities";
@@ -82,7 +82,7 @@ export default function ActivitiesList(props: Props) {
       >
         {activities.length === 0 ? (
           loading ? (
-            <Loading>Activiteiten laden…</Loading>
+            <BrewingLoader>Activiteiten laden…</BrewingLoader>
           ) : (
             error == null && <p>Geen activiteiten gevonden.</p>
           )
