@@ -1,0 +1,54 @@
+---
+import { Mail } from "lucide-react";
+import Facebook from "@/svgs/Facebook.astro";
+import Instagram from "@/svgs/Instagram.astro";
+import ContactFormPage from "./ContactFormPage";
+import styles from "./ContactPage.module.css";
+---
+
+<main class={styles.main}>
+  <section class={styles.hero}>
+    <h1>Contacteer ons</h1>
+    <p>
+      Een vraag, een idee of een uitnodiging voor een cantus? Laat het ons
+      weten.
+    </p>
+  </section>
+
+  <div class={styles.columns}>
+    <section>
+      <h2>Stuur ons een bericht</h2>
+      <ContactFormPage client:load />
+    </section>
+
+    <section>
+      <h2>Of bereik ons via</h2>
+      <ul class={styles.channels}>
+        <li>
+          <a href="mailto:tvatinfo@gmail.com">
+            <span aria-hidden="true">
+              <Mail />
+            </span>
+            tvatinfo@gmail.com
+          </a>
+        </li>
+        <li>
+          <a href="https://www.facebook.com/tvatbrussel/">
+            <span aria-hidden="true">
+              <Facebook />
+            </span>
+            tvatbrussel
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/tvat_brussel/">
+            <span aria-hidden="true">
+              <Instagram />
+            </span>
+            tvat_brussel
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
