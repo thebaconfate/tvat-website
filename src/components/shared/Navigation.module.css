@@ -25,7 +25,9 @@
   outline: 2px solid var(--color-primary);
 }
 
+/* Visible: the middle line slides out of it. */
 .toggleLabel svg {
+  overflow: visible;
   width: 100%;
 }
 
@@ -42,6 +44,7 @@
 }
 
 .toggle:checked ~ .toggleLabel .line2 {
+  transform: translateX(200%);
   opacity: 0;
 }
 
@@ -58,6 +61,7 @@
   height: calc(100dvh - 100%);
   overflow-y: auto;
   padding: 0.5rem 1.25rem 2rem;
+  text-align: center;
   list-style: none;
   background-color: white;
   visibility: hidden;
