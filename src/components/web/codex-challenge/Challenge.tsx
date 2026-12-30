@@ -48,6 +48,17 @@ export default function Challenge({ songs, flagImages, onStop }: Props) {
     if (!song) return;
     setScored([...scored, { song, points }]);
     setSong(undefined);
+    setConfirmStop(false);
+  };
+
+  const pickSong = (group: GroupKey) => {
+    setSong(
+      randomSong(
+        songs[group],
+        scored.map((s) => s.song),
+      ),
+    );
+    setConfirmStop(false);
   };
 
   const undo = () => {
@@ -132,7 +143,7 @@ export default function Challenge({ songs, flagImages, onStop }: Props) {
           <div className={styles.actions}>
             <Button onClick={restart}>Opnieuw</Button>
             <Button variant="secondary" onClick={onStop}>
-              Naar het begin
+              Afsluiten
             </Button>
             {undoButton}
           </div>
@@ -163,14 +174,7 @@ export default function Challenge({ songs, flagImages, onStop }: Props) {
               <LanguagePicker
                 flagImages={flagImages}
                 remaining={remaining}
-                onPick={(group) =>
-                  setSong(
-                    randomSong(
-                      songs[group],
-                      scored.map((s) => s.song),
-                    ),
-                  )
-                }
+                onPick={pickSong}
               />
             </>
           )}
