@@ -34,7 +34,6 @@ export default function KrambambouliOrderItem({
       try {
         await onUpdate(patch);
       } catch (e) {
-        // A toast, because this row is gone once another page or filter is loaded.
         const order = `Bestelling #${savedOrder.orderNumber}`;
         toast.error(
           httpErrorMessage(

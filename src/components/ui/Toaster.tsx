@@ -12,7 +12,6 @@ import styles from "./Toaster.module.css";
 const VISIBLE_MS = 5_000;
 const ICONS = { success: CircleCheck, error: CircleAlert, info: Info };
 
-/** Where the messages of `toast` appear. Put one on a page that uses them. */
 export default function Toaster() {
   const toasts = useSyncExternalStore(subscribeToToasts, getToasts, getToasts);
 

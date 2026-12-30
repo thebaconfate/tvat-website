@@ -6,7 +6,6 @@ export type ToastData = {
   message: string;
 };
 
-// Kept outside React, so every island on the page shares the same toasts.
 let toasts: readonly ToastData[] = [];
 let nextId = 1;
 const listeners = new Set<() => void>();
@@ -20,11 +19,9 @@ function show(variant: ToastVariant, message: string) {
   set([...toasts, { id: nextId++, variant, message }]);
 }
 
-/** Shows a message in the corner of the page. The page needs a `<Toaster>`. */
 export const toast = {
   success: (message: string) => show("success", message),
   info: (message: string) => show("info", message),
-  /** Stays until it's closed; the others disappear after 5 seconds. */
   error: (message: string) => show("error", message),
 };
 
