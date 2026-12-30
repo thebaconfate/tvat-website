@@ -1,0 +1,6 @@
+.busy,
+.busy * {
+  cursor:
+    url("/cursors/mug.svg") 14 20,
+    progress !important;
+}
