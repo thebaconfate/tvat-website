@@ -56,7 +56,8 @@
 }
 
 .content > .countdownContainer,
-.content > .activityList {
+.content > .activityList,
+.activityList article {
   display: grid;
   gap: 1rem;
 }
