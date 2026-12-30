@@ -1,182 +1,152 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { latestTerm } from "@/lib/cache/boardYears";
 import { ROUTES } from "@/lib/routes";
 import styles from "./AboutUsPage.module.css";
-import Banner from "../shared/Banner.astro";
-import { Image } from "astro:assets";
-import stVePin2018 from "@/assets/images/st-ve-pin-2018.png";
-import lustrumPin50 from "@/assets/images/tvat-50-jr-lustrumpin.png";
-import stVPin2008 from "@/assets/images/St-V-Pin-2008.png";
 import lustrumSchild55 from "@/assets/images/Lustrum-schild-55jr.png";
 import stMichTekening from "@/assets/images/st-mich-tekening-tshirt.jpg";
-import lustrumEtiket from "@/assets/images/Lustrum-Etiket.png";
-import vliegendVat from "@/assets/images/vliegend-vat.jpg";
-import pinnen from "@/assets/images/pinnen.png";
 import krambambouliLogo from "@/assets/images/krambambouli_logo_short.jpg";
+import stVPin2008 from "@/assets/images/St-V-Pin-2008.png";
+import stVePin2018 from "@/assets/images/st-ve-pin-2018.png";
+import lustrumPin50 from "@/assets/images/tvat-50-jr-lustrumpin.png";
+
+type Pin = {
+  title: string;
+  text: string;
+  image: ImageMetadata | string;
+};
+
+const steps = [
+  {
+    title: "Gedoopt",
+    text: "Je bent gedoopt bij minstens één andere studentenkring aan de VUB, EhB of KMS.",
+  },
+  {
+    title: "Vatschacht",
+    text: "Elk jaar kiest ons bestuur zo'n tien tot twintig uitverkorenen, die het persoonlijk uitnodigt.",
+  },
+  {
+    title: "Vatter",
+    text: "Wie zich een academiejaar lang bewijst tegenover het bestuur, wordt ontgroend tot volwaardig Vatter.",
+  },
+];
+
+const pins: Pin[] = [
+  { title: "St-V 2008", text: "40 jaar Vatsigheid", image: stVPin2008 },
+  { title: "St-Vé 2018", text: "Saint-Vé", image: stVePin2018 },
+  { title: "50 jaar", text: "Lustrumpin", image: lustrumPin50 },
+  { title: "55 jaar", text: "Lustrumpin", image: "/tvat-55-jr-lustrumpin.svg" },
+  {
+    title: "Codexkennis",
+    text: "De challenge",
+    image: "/codexkennis-challenge-pin.svg",
+  },
+];
 ---
 
-<main>
-  <Banner class={styles.banner}>
-    <picture>
-      <Image src={stVePin2018} alt="St-V-pin van 2018" width={800} />
-    </picture>
-    <picture>
-      <img
-        src="/tvat-55-jr-lustrumpin.svg"
-        alt="Lustrumpin voor 55 jaar 't VAT"
-      />
-    </picture>
-    <picture>
-      <Image
-        src={lustrumPin50}
-        alt="Lustrumpin voor 50 jaar 't VAT"
-        width={800}
-      />
-    </picture>
-  </Banner>
-  <Banner class={styles.laptopBanner}>
-    <picture>
-      <Image
-        src={stVPin2008}
-        alt="St-V-pin van 2008: 40 jaar Vatsigheid"
-        width={800}
-      />
-    </picture>
-    <picture>
-      <Image src={stVePin2018} alt="St-V-pin van 2018" width={800} />
-    </picture>
-    <picture>
-      <img
-        src="/codexkennis-challenge-pin.svg"
-        alt="Pin van de Codexkennis Challenge"
-      />
-    </picture>
-    <picture>
-      <Image
-        src={lustrumPin50}
-        alt="Lustrumpin voor 50 jaar 't VAT"
-        width={800}
-      />
-    </picture>
-    <picture>
-      <img
-        src="/tvat-55-jr-lustrumpin.svg"
-        alt="Lustrumpin voor 55 jaar 't VAT"
-      />
-    </picture>
-  </Banner>
-  <div class={styles.paragraph}>
-    <picture class={styles.largeScreenPicture}>
-      <Image
-        src={lustrumSchild55}
-        alt="Wapenschild van 't VAT voor 55 jaar"
-        width={800}
-      />
-    </picture>
-    <p>
-      <span class={styles.title}>'t VAT</span>
-      is een “regionale” studentenkring die in de praktijk meer lijkt op een
-      soort gilde of orde dan op een gewone studentenkring. Het regionale aspect
-      van ’t VAT is in de loop der jaren verloren gegaan en de kring heeft zich
-      sinds zijn oprichting in maart 1969 omgevormd tot een kring die sterk de
-      nadruk legt op de sfeervolle beleving van de studentenfolklore en het
-      uitbreiden van eenieders codexkennis.
-    </p>
-  </div>
-  <div class={styles.banner}>
-    <picture>
-      <Image
-        src={stMichTekening}
-        alt="Tekening van Sint-Michiel die de duivel verslaat boven een vat, met het motto Pro ambiantia et joewissantia"
-      />
-    </picture>
-    <picture>
-      <Image
-        src={lustrumEtiket}
-        alt="Lustrumetiket met het wapenschild van 't VAT: 1969-2024, 55 jaar ambiance"
-        width={800}
-      />
-    </picture>
-    <picture>
-      <Image src={vliegendVat} alt="Het vliegende vat" width={800} />
-    </picture>
-  </div>
-  <div class={`${styles.paragraph} ${styles.reverse} `}>
-    <picture class={styles.largeScreenPicture}>
-      <Image src={vliegendVat} alt="Het vliegende vat" width={800} />
-    </picture>
-    <p>
-      Een van de dingen die ’t VAT het meest onderscheidt van andere kringen is
-      de manier van ledenwerving. Men kan namelijk niet zelf kiezen om zich bij
-      ’t VAT aan te sluiten; het bestuur van ’t VAT kiest zelf elk jaar zo’n
-      tien tot twintig uitverkorenen die bij minstens één andere studentenkring
-      aan de VUB, EhB of KMS gedoopt zijn en die worden dan individueel
-      uitgenodigd om dat jaar Vatschacht te zijn. Die uitnodiging is echter geen
-      vrijgeleide om uiteindelijk ook tot de kring toe te treden; de
-      Vatschachten moeten zich doorheen het academiejaar bewijzen tegenover het
-      bestuur om uiteindelijk tot volwaardig Vatter ontgroend te worden. Zij die
-      zich niet bewijzen, worden door de schachtentemmers uit de groep
-      Vatschachten gezet en behoren vanaf dan niet meer tot ’t VAT.
-    </p>
-  </div>
-  <picture class={styles.oldPins}>
-    <Image src={pinnen} alt="Vier oude pinnen van 't VAT" />
-  </picture>
-  <div class={styles.paragraph}>
-    <picture class={styles.largeScreenPicture}>
-      <Image
-        src={stMichTekening}
-        alt="Tekening van Sint-Michiel die de duivel verslaat boven een vat, met het motto Pro ambiantia et joewissantia"
-      />
-    </picture>
-    <p>
-      Verder wordt ’t VAT gekenmerkt door zijn prominente aanwezigheid op menig
-      cantus. De meeste andere kringen zien ’t VAT graag komen naar hun cantus
-      omdat de Vatters vaak het niveau van de cantus merkbaar omhoog trekken en
-      omdat veel anderen aan de corona nog heel wat kunnen bijleren van hen. Op
-      een cantus van ’t VAT zelf worden dan weer verschillende liedjes gezongen
-      die bij andere kringen ongekend zijn, wat het ook steeds interessant maakt
-      voor niet-Vatters om eens een cantus van ’t VAT mee te maken.
-    </p>
-  </div>
-  <Banner class={styles.banner}>
-    <picture>
-      <Image
-        src={stVPin2008}
-        alt="St-V-pin van 2008: 40 jaar Vatsigheid"
-        width={800}
-      />
-    </picture>
-    <picture>
-      <Image
-        src={lustrumSchild55}
-        alt="Wapenschild van 't VAT voor 55 jaar"
-        width={800}
-      />
-    </picture>
-    <picture>
-      <img
-        src="/codexkennis-challenge-pin.svg"
-        alt="Pin van de Codexkennis Challenge"
-      />
-    </picture>
-  </Banner>
-  <div class={`${styles.paragraph} ${styles.reverse}`}>
-    <picture class={styles.largeScreenPicture}>
-      <Image
-        src={krambambouliLogo}
-        alt="Logo van de Krambambouli"
-        width={800}
-      />
-    </picture>
-    <div class={styles.krambambouliParagraph}>
+<main class={styles.main}>
+  <section class={styles.hero}>
+    <div>
+      <h1>Over 't VAT</h1>
       <p>
-        Zo is er bijvoorbeeld de befaamde Krambamboulicantus waar ‘t VAT als
-        enige kring binnen de VUB, EhB en KMS de studentikoze godendrank genaamd
-        ‘krambambouli’ brouwt. Krambambouli is een donkerrode drank op basis van
-        wijn, rum, suiker en kruiden die het best warm geserveerd wordt en die
-        bezongen wordt in het alom bekende cantuslied 'Krambambouli'.
+        't VAT is een “regionale” studentenkring die in de praktijk meer lijkt
+        op een gilde of orde dan op een gewone studentenkring. Het regionale is
+        in de loop der jaren verloren gegaan. Sinds onze oprichting in maart
+        1969 draait het steeds meer om de sfeer van de studentenfolklore en om
+        ieders codexkennis.
       </p>
-      <a href={ROUTES.KRAMBAMBOULI.url}>Kom meer te weten over Krambambouli</a>
     </div>
-  </div>
+    <Image
+      src={lustrumSchild55}
+      alt="Wapenschild van 't VAT met vleugels, voor 55 jaar"
+      width={800}
+      loading="eager"
+    />
+  </section>
+
+  <section class={styles.joining}>
+    <h2>Zo word je Vatter</h2>
+    <p>
+      Je kan je niet zelf inschrijven. Dat onderscheidt ons het meest van andere
+      kringen.
+    </p>
+    <ol>
+      {
+        steps.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p>
+      De uitnodiging is geen vrijgeleide: Vatschachten die zich niet bewijzen,
+      worden door de schachtentemmers uit de groep gezet.
+    </p>
+  </section>
+
+  <section class={styles.row}>
+    <div>
+      <h2>Op de cantus</h2>
+      <p>
+        Je vindt ons op menig cantus. Andere kringen zien ons graag komen: de
+        Vatters trekken het niveau vaak merkbaar omhoog, en de corona kan nog
+        heel wat van hen bijleren.
+      </p>
+      <p>
+        Op onze eigen cantussen zingen we liedjes die bij andere kringen
+        ongekend zijn. Dat maakt het ook voor niet-Vatters interessant om er
+        eens een mee te maken.
+      </p>
+    </div>
+    <Image
+      src={stMichTekening}
+      alt="Tekening van Sint-Michiel die de duivel verslaat boven een vat, met het motto Pro ambiantia et joewissantia"
+      width={600}
+    />
+  </section>
+
+  <section class={`${styles.row} ${styles.tinted}`}>
+    <div>
+      <h2>Krambambouli</h2>
+      <p>
+        Op de befaamde Krambamboulicantus brouwen we, als enige kring binnen de
+        VUB, EhB en KMS, de studentikoze godendrank krambambouli: een donkerrode
+        drank op basis van wijn, rum, suiker en kruiden, het best warm
+        geserveerd en bezongen in het alom bekende cantuslied.
+      </p>
+      <a href={ROUTES.KRAMBAMBOULI.url}>Ontdek onze krambambouli</a>
+    </div>
+    <Image src={krambambouliLogo} alt="Logo van de krambambouli" width={600} />
+  </section>
+
+  <section class={styles.pins}>
+    <h2>Onze pinnen</h2>
+    <ul>
+      {
+        pins.map((pin) => (
+          <li>
+            {typeof pin.image === "string" ? (
+              <img src={pin.image} alt="" loading="lazy" />
+            ) : (
+              <Image src={pin.image} alt="" width={400} />
+            )}
+            <h3>{pin.title}</h3>
+            <p>{pin.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class={styles.more}>
+    <h2>Meer weten?</h2>
+    <p>
+      Maak kennis met <a href={`${ROUTES.BOARD.url}/${latestTerm}`}
+        >ons bestuur</a
+      > of <a href={ROUTES.CONTACT.url}>stuur ons een bericht</a>.
+    </p>
+  </section>
 </main>
