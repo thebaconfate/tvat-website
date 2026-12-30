@@ -11,10 +11,7 @@
   line-height: 1.25;
 }
 
-/*
- * Banner: the club's colours, softened on purpose. The purple is a bit deeper
- * than the others, and wide enough, so its white and yellow text is readable.
- */
+/* Banner: the club's colours, softened on purpose, so its text is black. */
 .hero {
   display: flex;
   flex-direction: column;
@@ -26,7 +23,7 @@
   background: linear-gradient(
     135deg,
     rgb(54, 149, 34, 0.6) 0 14%,
-    rgb(100, 53, 152, 0.78) 14% 91%,
+    rgb(100, 53, 152, 0.6) 14% 91%,
     rgb(175, 36, 36, 0.6) 91%
   );
 }
@@ -46,9 +43,10 @@
 }
 
 .intro h1,
+.intro .motto,
 .intro .since,
 .intro .heroLink {
-  color: white;
+  color: black;
 }
 
 .intro h1 {
@@ -56,15 +54,13 @@
   line-height: 1;
 }
 
-.intro .motto {
-  color: var(--color-warning);
+.motto {
   font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
   font-weight: 600;
   line-height: 1.3;
 }
 
 .actions {
-  --btn-primary-bg: rgb(60, 28, 97);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -218,7 +214,7 @@
     background: linear-gradient(
       135deg,
       rgb(54, 149, 34, 0.6) 0 24%,
-      rgb(100, 53, 152, 0.78) 24% 76%,
+      rgb(100, 53, 152, 0.6) 24% 76%,
       rgb(175, 36, 36, 0.6) 76%
     );
   }
