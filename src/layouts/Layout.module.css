@@ -86,6 +86,7 @@ footer a {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-inline: auto;
 }
 
 .crest {
@@ -144,6 +145,38 @@ footer .motto {
 
 .socials svg[role="img"] path {
   fill: white;
+}
+
+/* From tablets up always one row: the name on the left, the links on the right. */
+@media (min-width: 768px) {
+  footer {
+    flex-wrap: nowrap;
+    gap: 1.5rem;
+  }
+
+  .club {
+    margin-inline: 0;
+  }
+
+  .socials {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+}
+
+/* Tablets: slightly smaller, so it fits */
+@media (min-width: 768px) and (max-width: 1023px) {
+  footer .motto,
+  .socials a {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .socials {
+    gap: 1.75rem;
+  }
 }
 
 .page {
