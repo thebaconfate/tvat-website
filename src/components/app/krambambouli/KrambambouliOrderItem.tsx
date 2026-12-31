@@ -64,6 +64,8 @@ export default function KrambambouliOrderItem({
           <StatusCheckbox
             label="Ontvangen"
             checked={order.received}
+            pending={order.received !== savedOrder.received}
+            disabled={saving && order.received === savedOrder.received}
             onChange={(received) => updateOrder({ received })}
           />
         </td>
@@ -71,6 +73,8 @@ export default function KrambambouliOrderItem({
           <StatusCheckbox
             label="Betaald"
             checked={order.paid}
+            pending={order.paid !== savedOrder.paid}
+            disabled={saving && order.paid === savedOrder.paid}
             onChange={(paid) => updateOrder({ paid })}
           />
         </td>
@@ -151,15 +155,25 @@ type StatusCheckboxProps = {
   /** What the status means, e.g. "Betaald". Announced by screen readers. */
   label: string;
   checked: boolean;
+  pending: boolean;
+  disabled: boolean;
   onChange: (checked: boolean) => void;
 };
 
-function StatusCheckbox({ label, checked, onChange }: StatusCheckboxProps) {
+function StatusCheckbox({
+  label,
+  checked,
+  pending,
+  disabled,
+  onChange,
+}: StatusCheckboxProps) {
   return (
     <Checkbox
       label={label}
       hideLabel
       checked={checked}
+      pending={pending}
+      disabled={disabled}
       onChange={(e) => onChange(e.target.checked)}
     />
   );
