@@ -8,7 +8,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
       # Run in alphabetical order, only when the volume is first created
-      - ./dev/postgres/initialize-postgres.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ./migrations/2026-01-01-initial-schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
       - ./dev/postgres/seed.sql:/docker-entrypoint-initdb.d/20-seed.sql:ro
     environment:
       POSTGRES_USER: ${DB_USER}

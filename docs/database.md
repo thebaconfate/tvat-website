@@ -8,7 +8,8 @@ The site uses PostgreSQL. The connection settings are the `DB_*` variables in `.
 The local database runs in Docker (`docker-compose.yml`). When its volume is first created,
 Postgres loads:
 
-- `dev/postgres/initialize-postgres.sql`: the starting schema
+- `migrations/2026-01-01-initial-schema.sql`: the starting schema, which is also the first
+  migration
 - `dev/postgres/seed.sql`: reference data (roles, products, delivery zones, pickup points),
   without any personal data
 
@@ -26,8 +27,9 @@ same commit as the code that needs it.
 
 - Write it so the code that is still running keeps working with it (add before you remove),
   because it is applied before the new code goes live.
-- `initialize-postgres.sql` stays as it is: it is the starting point every database gets the
-  migrations on top of.
+- The first migration, `2026-01-01-initial-schema.sql`, creates the starting schema, so an empty
+  database gets all its tables from the migrations (not the data in `seed.sql`). On a database
+  that already has the tables it does nothing and is only recorded.
 - Never change a migration once it has run anywhere; add a new one instead.
 
 `pnpm db:migrate` (`scripts/migrate.ts`) applies the migrations a database doesn't have yet, in
