@@ -5,6 +5,7 @@ import {
 import {
   krambambouliService,
   OrderConflictError,
+  OrderFormClosedError,
 } from "@/lib/services/krambambouli";
 import type { APIContext } from "astro";
 
@@ -22,7 +23,7 @@ export async function GET({ url, locals }: APIContext) {
   });
 }
 
-/** Creates an order. Public: used by the order form on the website. */
+/** Creates an order. Public: used by the order form on the website. 403 when the form is closed. */
 export async function POST({ request }: APIContext): Promise<Response> {
   let order;
   try {
@@ -42,6 +43,8 @@ export async function POST({ request }: APIContext): Promise<Response> {
       headers: { "Content-Type": "application/json" },
     });
   } catch (e) {
+    if (e instanceof OrderFormClosedError)
+      return new Response(null, { status: 403 });
     if (e instanceof OrderConflictError)
       return new Response(null, { status: 409 });
     console.error(e);

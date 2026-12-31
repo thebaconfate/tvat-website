@@ -101,7 +101,7 @@ export class KrambambouliRepository extends Repository {
     const result: QueryResult<{ configValue: boolean }> =
       await this.db.query(sql);
     const [row] = result.rows;
-    return row.configValue ?? false;
+    return row?.configValue ?? false; // no row: closed
   }
 
   async findActiveProducts(): Promise<KrambambouliProductData[] | null> {
