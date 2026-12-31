@@ -1,11 +1,13 @@
 // Applies the SQL files in migrations/ that the database doesn't have yet, in name order.
 //
 //   pnpm db:migrate
+//   node scripts/migrate.ts --check   only checks the file names, without a database
 //
 // Each database records the files it got in `schema_migrations`. A file runs in one
 // transaction together with that record, so it is either fully applied and recorded,
-// or not at all. Name new files `YYYY-MM-DD-what-it-does.sql`, so they sort by date,
-// and never change a file once it has run anywhere: add a new one instead.
+// or not at all. Name new files `YYYY-MM-DD-NNN-what-it-does.sql`, with NNN counting the
+// migrations of that day (001, 002, ...), so they sort in the order they were written.
+// Never change or rename a file once it has run anywhere: add a new one instead.
 //
 // Connects with DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_DATABASE, like the site. A
 // database that is asleep wakes up on the first connection attempt but
@@ -31,6 +33,39 @@ const RETRYABLE = new Set([
   "EAI_AGAIN",
   "57P03",
 ]);
+
+// Files from before this day have no number, and can't get one: databases know them by name.
+const NUMBERED_SINCE = "2026-12-31";
+const DATED_NAME = /^\d{4}-\d{2}-\d{2}-/;
+const NUMBERED_NAME =
+  /^(\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])-\d{3})-[^/]+\.sql$/;
+
+function isUnnumbered(file: string): boolean {
+  return DATED_NAME.test(file) && file < NUMBERED_SINCE;
+}
+
+/** The migrations in the order they run. Throws when a name is wrong or a number is taken. */
+async function migrationFiles(): Promise<string[]> {
+  const files = (await readdir(MIGRATIONS_DIR))
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+  const problems: string[] = [];
+  const byNumber = new Map<string, string>();
+  for (const file of files) {
+    if (isUnnumbered(file)) continue;
+    const number = NUMBERED_NAME.exec(file)?.[1];
+    if (!number) {
+      problems.push(`${file} isn't named YYYY-MM-DD-NNN-what-it-does.sql`);
+      continue;
+    }
+    const other = byNumber.get(number);
+    if (other) problems.push(`${other} and ${file} are both ${number}`);
+    else byNumber.set(number, file);
+  }
+  if (problems.length > 0)
+    throw new Error(`Wrong migration names:\n  ${problems.join("\n  ")}`);
+  return files;
+}
 
 function env(key: string): string {
   const value = process.env[key];
@@ -71,6 +106,11 @@ async function connect(): Promise<pg.Client> {
 }
 
 async function migrate() {
+  const files = await migrationFiles();
+  if (process.argv.includes("--check")) {
+    console.log(`The names of all ${files.length} migrations are fine.`);
+    return;
+  }
   const client = await connect();
   try {
     await client.query("SELECT pg_advisory_lock($1)", [LOCK_ID]);
@@ -83,10 +123,17 @@ async function migrate() {
       "SELECT name FROM schema_migrations",
     );
     const applied = new Set(rows.map((row) => row.name));
-    const files = (await readdir(MIGRATIONS_DIR))
-      .filter((file) => file.endsWith(".sql"))
-      .sort();
     const pending = files.filter((file) => !applied.has(file));
+
+    // One slipped in before the newest would run last here, but earlier on a new database.
+    const newest = [...applied].sort().at(-1) ?? "";
+    const tooEarly = pending.filter(
+      (file) => file < newest && !isUnnumbered(file),
+    );
+    if (tooEarly.length > 0)
+      throw new Error(
+        `This database already has ${newest}. Give these a later date or number:\n  ${tooEarly.join("\n  ")}`,
+      );
 
     if (pending.length === 0) {
       console.log(`Database is up to date (${files.length} migrations).`);

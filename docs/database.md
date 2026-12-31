@@ -21,14 +21,19 @@ docker compose down -v && scripts/setup.sh
 
 ## Changing the schema: migrations
 
-Add a migration: a new SQL file in `migrations/`, named `YYYY-MM-DD-what-it-does.sql`, in the
-same commit as the code that needs it.
+Add a migration: a new SQL file in `migrations/`, named `YYYY-MM-DD-NNN-what-it-does.sql`, in the
+same commit as the code that needs it. `NNN` counts the migrations of that day (001, 002, ...):
+they run in name order, so without it the description would decide which one goes first. Two
+migrations can't have the same date and number. `node scripts/migrate.ts --check` checks the
+names without a database; Build runs it, and `pnpm db:migrate` refuses to start when it fails.
+It also refuses a migration that comes before one the database already has: give it a later date
+or number, so that every database runs them in the same order.
 
 - Write it so the code that is still running keeps working with it (add before you remove),
   because it is applied before the new code goes live.
 - `initialize-postgres.sql` stays as it is: it is the starting point every database gets the
   migrations on top of.
-- Never change a migration once it has run anywhere; add a new one instead.
+- Never change or rename a migration once it has run anywhere; add a new one instead.
 
 `pnpm db:migrate` (`scripts/migrate.ts`) applies the migrations a database doesn't have yet, in
 name order, and records them in its `schema_migrations` table. Each one runs in a transaction,
