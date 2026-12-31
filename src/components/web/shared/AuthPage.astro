@@ -1,0 +1,22 @@
+---
+import { Image } from "astro:assets";
+import lustrumSchild55 from "@/assets/images/Lustrum-schild-55jr.png";
+import styles from "./AuthPage.module.css";
+---
+
+<main class={styles.main}>
+  <section class={styles.banner}>
+    <p class={styles.kicker}>Bestuur</p>
+    <h1>Welkom terug, Vatter.</h1>
+    <p>Log in om bestellingen, activiteiten en het bestuur bij te werken.</p>
+    <Image
+      src={lustrumSchild55}
+      alt="Wapenschild van 't VAT met vleugels, voor 55 jaar"
+      width={640}
+    />
+  </section>
+
+  <section class={styles.content}>
+    <slot />
+  </section>
+</main>
