@@ -90,7 +90,6 @@ export default function ForgotPasswordForm() {
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              placeholder="voornaam@tvat.be"
               autoComplete="email"
               required
             />

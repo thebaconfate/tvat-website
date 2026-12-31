@@ -67,7 +67,6 @@ export default function LoginForm() {
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              placeholder="voornaam@tvat.be"
               autoComplete="email"
               required
             />
