@@ -1,5 +1,10 @@
+.scroller {
+  overflow-x: auto;
+  padding: 1rem;
+}
+
 .table {
-  margin: 1rem;
+  width: 100%;
   border-collapse: collapse;
 }
 
