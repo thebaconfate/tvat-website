@@ -1,190 +1,102 @@
-import { useState } from "react";
-import styles from "./CodexChallenge.module.css";
-import z4 from "zod/v4";
 import { Button } from "@/components/ui/Button";
+import type { Song } from "@/lib/codex-challenge";
+import { useEffect, useRef, useState } from "react";
+import Challenge from "./Challenge";
+import Practice from "./Practice";
 import {
-  languageSchema,
-  type Language,
-  type Song,
-} from "@/lib/codex-challenge";
-import RandomSongPicker, { type FlagImages } from "./RandomSongPicker";
+  GROUPS,
+  MAX_SCORE,
+  PASS_SCORE,
+  POINTS_PER_SONG,
+  SONGS_ASKED,
+  type FlagImages,
+  type GroupKey,
+} from "./songGroups";
+import styles from "./CodexChallenge.module.css";
 
-interface Props {
-  dutchSongs: Song[];
-  frenchSongs: Song[];
-  germanSongs: Song[];
-  otherSongs: Song[];
-  flagImages: FlagImages;
-}
-
-enum Mode {
-  Menu,
-  CodexChallenge,
-  Randomizer,
-}
-
-type Score = Record<Language, number>;
-
-const initScores: Score = languageSchema.options.reduce(
-  (acc, key) => {
-    acc[key] = 0;
-    return acc;
-  },
-  {} as Record<Language, number>,
+const askedSongs = new Intl.ListFormat("nl-BE").format(
+  GROUPS.map(({ amount, description }) => `${amount} ${description}`),
 );
-export default function CodexChallenge({
-  dutchSongs,
-  frenchSongs,
-  germanSongs,
-  otherSongs,
-  flagImages,
-}: Props) {
-  const [mode, setMode] = useState<Mode>(Mode.Menu);
-  const [totalScore, setTotalScore] = useState<Score>(initScores);
-  const [song, setSong] = useState<Song | undefined>(undefined);
-  const [songSet, setSongSet] = useState<Set<Song>>(new Set<Song>());
-  const [addedScore, setAddedScore] = useState<boolean>(false);
 
-  function goBack() {
-    setMode(Mode.Menu);
-    setTotalScore(initScores);
-    setSong(undefined);
-    setSongSet(new Set<Song>());
-    setAddedScore(false);
-  }
+type Props = {
+  songs: Record<GroupKey, Song[]>;
+  flagImages: FlagImages;
+};
 
-  function createScoreHandler(score: number) {
-    return () => {
-      if (song !== undefined && !addedScore) {
-        setTotalScore((prev) => {
-          return {
-            ...prev,
-            [song.language]: totalScore[song.language] + score,
-          };
-        });
-        setAddedScore(true);
-      }
-    };
-  }
+export default function CodexChallenge({ songs, flagImages }: Props) {
+  const [mode, setMode] = useState<"start" | "practice" | "challenge">("start");
+  const top = useRef<HTMLDivElement>(null);
+  const previousMode = useRef(mode);
+
+  useEffect(() => {
+    if (previousMode.current === mode) return;
+    previousMode.current = mode;
+    top.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [mode]);
+
+  const stop = () => setMode("start");
 
   return (
-    <div className={styles.content}>
-      {(() => {
-        switch (mode) {
-          case Mode.CodexChallenge:
-            return (
-              <>
-                <RandomSongPicker
-                  dutchSongs={dutchSongs}
-                  frenchSongs={frenchSongs}
-                  germanSongs={germanSongs}
-                  otherSongs={otherSongs}
-                  flagImages={flagImages}
-                  song={song}
-                  alreadySelectedSongs={songSet}
-                  setSong={(newSong: Song) => {
-                    if (addedScore || song === undefined) {
-                      setSong(newSong);
-                      setSongSet((prev) => new Set(prev).add(newSong));
-                      setAddedScore(false);
-                    }
-                  }}
-                ></RandomSongPicker>
-                <div className={styles.challengeContainer}>
-                  <p>{`Totaal: ${Object.values(totalScore).reduce((acc, e) => acc + e, 0)}/20`}</p>
-                  {song ? (
-                    <div className={styles.scoreButtonsContainer}>
-                      <Button
-                        variant="secondary"
-                        onClick={createScoreHandler(2)}
-                      >
-                        2 punten
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        onClick={createScoreHandler(1)}
-                      >
-                        1 punt
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        onClick={createScoreHandler(0)}
-                      >
-                        0 punten
-                      </Button>
-                    </div>
-                  ) : (
-                    ""
-                  )}
-                  <div className={styles.buttonContainer}>
-                    <Button variant="danger" onClick={() => goBack()}>
-                      Terug
-                    </Button>
-                  </div>
-                </div>
-              </>
-            );
-          case Mode.Randomizer:
-            return (
-              <>
-                <RandomSongPicker
-                  dutchSongs={dutchSongs}
-                  frenchSongs={frenchSongs}
-                  germanSongs={germanSongs}
-                  otherSongs={otherSongs}
-                  flagImages={flagImages}
-                  song={song}
-                  setSong={setSong}
-                  showRecording
-                />
-                <div className={styles.buttonContainer}>
-                  <Button
-                    variant="danger"
-                    className={styles.returnButton}
-                    onClick={() => goBack()}
-                  >
-                    Terug
-                  </Button>
-                </div>
-              </>
-            );
-          case Mode.Menu:
-            return (
-              <>
-                <div className={styles.challengeInformation}>
-                  <p>Welkom tot de codex challenge. </p>
-                  <p>
-                    Voor de challenge wordt gevraagd om de eerste strofe en het
-                    refrein te zingen met codex, tenzij anders vermeld.
-                  </p>
-                  <p>
-                    Elk lied staat op 2 punten en er worden 10 liedjes gevraagd.
-                    Je kan dus 20 punten in totaal scoren.
-                  </p>
-                  <p>Je slaagt als je minstens 10 op 20 haalt.</p>
-                  <p>
-                    Er worden 4 nederland-, 3 frans-, 2 duits- en 1 anders- of
-                    engelstalige liedjes gevraagd.
-                  </p>
-                </div>
-                <div className={styles.buttonContainer}>
-                  <Button
-                    className={styles.button}
-                    onClick={() => setMode(Mode.CodexChallenge)}
-                  >
-                    Challenge starten
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setMode(Mode.Randomizer)}
-                  >
-                    Oefenen
-                  </Button>
-                </div>
-              </>
-            );
-        }
-      })()}
+    <div ref={top} tabIndex={-1} className={styles.top}>
+      {mode === "practice" && (
+        <div className={styles.game}>
+          <Practice songs={songs} flagImages={flagImages} onStop={stop} />
+        </div>
+      )}
+      {mode === "challenge" && (
+        <div className={styles.game}>
+          <Challenge songs={songs} flagImages={flagImages} onStop={stop} />
+        </div>
+      )}
+      {mode === "start" && (
+        <>
+          <section className={styles.hero}>
+            <div>
+              <h1>Codex challenge</h1>
+              <p>
+                Hoe goed ken jij de codex? Oefen met willekeurige liederen, of
+                waag je aan de challenge.
+              </p>
+            </div>
+            <img src="/codexkennis-challenge-pin.svg" alt="" />
+          </section>
+          <div className={styles.modes}>
+            <section>
+              <h2>Oefenen</h2>
+              <p>
+                Kies een taal en je krijgt een willekeurig lied, zo vaak je wil.
+                Bij veel liederen staat een opname om mee te zingen.
+              </p>
+              <Button variant="secondary" onClick={() => setMode("practice")}>
+                Oefenen
+              </Button>
+            </section>
+            <section>
+              <h2>De challenge</h2>
+              <p>
+                Zing van elk lied de eerste strofe en het refrein, met codex,
+                tenzij anders vermeld.
+              </p>
+              <ul className={styles.rules}>
+                <li>
+                  <strong>{SONGS_ASKED} liederen:</strong> {askedSongs}
+                </li>
+                <li>
+                  <strong>{POINTS_PER_SONG} punten per lied,</strong> dus{" "}
+                  {MAX_SCORE} in totaal
+                </li>
+                <li>
+                  <strong>Geslaagd</strong> vanaf {PASS_SCORE} op {MAX_SCORE}
+                </li>
+              </ul>
+              <Button onClick={() => setMode("challenge")}>
+                Challenge starten
+              </Button>
+            </section>
+          </div>
+        </>
+      )}
     </div>
   );
 }

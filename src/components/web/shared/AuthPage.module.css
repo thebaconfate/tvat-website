@@ -1,0 +1,85 @@
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  line-height: 1.5;
+}
+
+.banner {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.625rem;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  background: linear-gradient(
+    135deg,
+    rgb(54, 149, 34, 0.6) 0 8%,
+    rgb(100, 53, 152, 0.6) 8% 94%,
+    rgb(175, 36, 36, 0.6) 94%
+  );
+}
+
+.banner h1,
+.banner p {
+  color: black;
+}
+
+.banner h1 {
+  font-size: 1.875rem;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.banner p {
+  max-width: 30rem;
+  font-size: 1.125rem;
+  text-wrap: balance;
+}
+
+.banner .kicker {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Only next to the form: on a phone it would push the form off the screen. */
+.banner img {
+  display: none;
+}
+
+.content {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 2rem 1.25rem 3rem;
+}
+
+@media (min-width: 768px) {
+  .main {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 42rem;
+  }
+
+  .banner {
+    gap: 1.25rem;
+  }
+
+  .banner,
+  .content {
+    padding: 3.5rem clamp(1.5rem, 5vw, 4.5rem);
+  }
+
+  .banner h1 {
+    font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+  }
+
+  .banner img {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    margin-top: 0.5rem;
+  }
+}

@@ -1,97 +1,109 @@
 import { credentialsSchema } from "@/lib/domain/auth";
-import styles from "./LoginForm.module.css";
+import styles from "@/components/web/shared/AuthForm.module.css";
+import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
-import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Input from "@/components/ui/Input";
 import PasswordInput from "@/components/ui/PasswordInput";
-import { API_ROUTES, APP_ROUTES } from "@/lib/routes";
+import AuthError from "@/components/web/shared/AuthError";
+import { API_ROUTES, APP_ROUTES, ROUTES } from "@/lib/routes";
 import { navigate } from "astro:transitions/client";
 
+const WRONG_CREDENTIALS =
+  "Dit e-mailadres en wachtwoord horen niet bij elkaar. Probeer opnieuw.";
+const LOGIN_FAILED =
+  "Inloggen is niet gelukt door een probleem bij ons. Probeer het straks opnieuw.";
+
 export default function LoginForm() {
+  const [error, setError] = useState<string | undefined>();
   const form = useForm({
     defaultValues: {
       password: "",
       email: "",
     },
-    validators: { onSubmit: credentialsSchema },
     onSubmit: async ({ value }) => {
-      const endpoint = API_ROUTES.AUTH.LOGIN.url;
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(value),
-      });
-      if (response.ok) {
-        navigate(APP_ROUTES.APP.url);
+      // No account can have an e-mail address or password the schema refuses.
+      if (!credentialsSchema.safeParse(value).success) {
+        setError(WRONG_CREDENTIALS);
+        return;
+      }
+      try {
+        const response = await fetch(API_ROUTES.AUTH.LOGIN.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(value),
+        });
+        if (response.ok) navigate(APP_ROUTES.APP.url);
+        else
+          setError(response.status === 401 ? WRONG_CREDENTIALS : LOGIN_FAILED);
+      } catch (e) {
+        console.error(e);
+        setError(LOGIN_FAILED);
       }
     },
   });
 
   return (
-    <div className={styles.formContainer}>
-      <form
-        method="POST"
-        className={styles.form}
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-      >
-        {/* TODO: give login and forgot/reset password the same title size (h2 here, h1 there). */}
-        <h2 className={styles.formTitle}>Inloggen</h2>
-        <form.Field name="email">
-          {(field) => (
-            <Field label="E-mailadres" hideLabel>
-              <Input
-                type="email"
-                id={field.name}
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-                placeholder="Email"
-                autoComplete="email"
-                required
-                trailing={<Mail aria-hidden="true" className={styles.icon} />}
-              />
-            </Field>
-          )}
-        </form.Field>
+    <form
+      method="POST"
+      className={styles.form}
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setError(undefined);
+        form.handleSubmit();
+      }}
+    >
+      <h2>Inloggen</h2>
+      {error && <AuthError>{error}</AuthError>}
+      <form.Field name="email">
+        {(field) => (
+          <Field label="E-mailadres">
+            <Input
+              type="email"
+              id={field.name}
+              name={field.name}
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+              onBlur={field.handleBlur}
+              autoComplete="email"
+              required
+            />
+          </Field>
+        )}
+      </form.Field>
+      <div className={styles.passwordField}>
         <form.Field name="password">
           {(field) => (
-            <Field label="Wachtwoord" hideLabel>
+            <Field label="Wachtwoord">
               <PasswordInput
                 id={field.name}
                 name={field.name}
                 value={field.state.value}
-                placeholder="password"
-                required
-                onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
                 autoComplete="current-password"
+                required
               />
             </Field>
           )}
         </form.Field>
-        <form.Subscribe selector={(state) => state.errors}>
-          {(errors) =>
-            errors.length > 0 && (
-              <div className={styles.errorContainer}>
-                <em className={styles.errorMessage} role="alert">
-                  Invalid credentials
-                </em>
-              </div>
-            )
-          }
-        </form.Subscribe>
-        <a className={styles.forgotPasswordLink} href="/forgot-password">
-          forgot password?
+        <a className={styles.forgotLink} href={ROUTES.FORGOT_PASSWORD.url}>
+          Wachtwoord vergeten?
         </a>
-        <Button>Inloggen</Button>
-      </form>
-    </div>
+      </div>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button pending={isSubmitting} className={styles.submit}>
+            Inloggen
+          </Button>
+        )}
+      </form.Subscribe>
+      <p className={styles.note}>
+        Geen account? Accounts worden aangemaakt door het bestuur. Vraag het aan
+        de praeses.
+      </p>
+    </form>
   );
 }

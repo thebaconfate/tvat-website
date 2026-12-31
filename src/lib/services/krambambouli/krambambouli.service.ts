@@ -20,6 +20,13 @@ export class OrderConflictError extends Error {
   }
 }
 
+export class OrderFormClosedError extends Error {
+  constructor() {
+    super("The krambambouli order form is closed");
+    this.name = "OrderFormClosedError";
+  }
+}
+
 export type CreateOrderResult = {
   order: OrderData;
   created: boolean;
@@ -54,20 +61,32 @@ class KrambambouliService {
   async createOrder(
     order: KrambambouliOrderFormData,
   ): Promise<CreateOrderResult> {
+    if (!(await this.repository.isFormEnabled())) {
+      // A retry of an order that was saved just before the form closed still succeeds.
+      const existing = await this.findSubmittedOrder(order);
+      if (!existing) throw new OrderFormClosedError();
+      return { order: existing, created: false, emailSent: null };
+    }
+
     const savedOrder = await this.repository.createOrder(order);
     if (!savedOrder) {
-      const existing = order.id
-        ? await this.repository.findOrderById(order.id)
-        : null;
-      if (
-        !existing ||
-        existing.email.toLowerCase() !== order.email.toLowerCase()
-      )
-        throw new OrderConflictError();
+      const existing = await this.findSubmittedOrder(order);
+      if (!existing) throw new OrderConflictError();
       return { order: existing, created: false, emailSent: null };
     }
     const emailSent = await this.trySendOrderConfirmation(savedOrder);
     return { order: savedOrder, created: true, emailSent };
+  }
+
+  /** The order this form was already saved as, if any: the same id and email address. */
+  private async findSubmittedOrder(
+    order: KrambambouliOrderFormData,
+  ): Promise<OrderData | null> {
+    if (!order.id) return null;
+    const existing = await this.repository.findOrderById(order.id);
+    return existing?.email.toLowerCase() === order.email.toLowerCase()
+      ? existing
+      : null;
   }
 
   private async trySendOrderConfirmation(order: OrderData): Promise<boolean> {

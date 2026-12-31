@@ -1,16 +1,15 @@
 import { useList } from "@/components/shared/hooks/useList";
 import Input from "@/components/ui/Input";
 import LoadError from "@/components/ui/LoadError";
+import BrewingLoader from "@/components/ui/BrewingLoader";
 import Pagination from "@/components/ui/Pagination";
 import { activitiesApi } from "@/lib/client/activities/activities.api";
-import type { ActivityData, ActivityFilters } from "@/lib/domain/activities";
-import type { Page } from "@/lib/domain/page";
+import type { ActivityFilters } from "@/lib/domain/activities";
 import { fromDateInput, httpErrorMessage, toDateInput } from "@/lib/utils";
 import ActivityItem from "./ActivityItem";
 import styles from "./ActivitiesList.module.css";
 
 type Props = {
-  page: Page<ActivityData>;
   initialFilters: ActivityFilters;
   locale: string;
 };
@@ -27,10 +26,7 @@ export default function ActivitiesList(props: Props) {
     totalPages,
     next,
     prev,
-  } = useList(activitiesApi, {
-    initialPage: props.page,
-    initialFilters: props.initialFilters,
-  });
+  } = useList(activitiesApi, { initialFilters: props.initialFilters });
 
   const setFilter = <Key extends keyof ActivityFilters>(
     key: Key,
@@ -84,8 +80,12 @@ export default function ActivitiesList(props: Props) {
         className={`${styles.list} ${loading ? styles.loading : ""}`}
         aria-busy={loading}
       >
-        {activities.length === 0 && !loading ? (
-          <p>Geen activiteiten gevonden.</p>
+        {activities.length === 0 ? (
+          loading ? (
+            <BrewingLoader>Activiteiten laden…</BrewingLoader>
+          ) : (
+            error == null && <p>Geen activiteiten gevonden.</p>
+          )
         ) : (
           activities.map((activity) => (
             <article key={activity.id} className={styles.item}>

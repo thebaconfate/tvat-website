@@ -1,0 +1,318 @@
+---
+import Wave from "./Wave.astro";
+import styles from "./SleepingBrewer.module.css";
+import { hatch, smooth, straight, type Moving, type Point } from "./curves";
+
+/**
+ * The brewer of the krambambouli label (Brewer.astro) once the pot is empty: passed out,
+ * with the flag planted beside him. Drawn in the current text colour.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const TURN = Math.PI * 2;
+
+// Hardly any wind: the flag hangs from its pole and only its lower end sways a little.
+function sway([x, y]: Point, t: number): Point {
+  const down = Math.min(1, Math.max(0, (y - 90) / 310));
+  const fromPole = Math.min(1, Math.max(0, (x - 975) / 25));
+  return [
+    x + 6 * down * fromPole * Math.sin(TURN * (down * 0.45 - t)),
+    y + 2 * down * fromPole * Math.sin(TURN * (0.25 - t)),
+  ];
+}
+const fold =
+  (points: Point[]): Moving =>
+  (t) =>
+    smooth(points.map((point) => sway(point, t)));
+const outerEdge = fold([
+  [981, 82],
+  [1016, 92],
+  [1050, 122],
+  [1066, 178],
+  [1062, 250],
+  [1070, 330],
+  [1062, 402],
+]);
+const lowerEdge = fold([
+  [1062, 402],
+  [1042, 386],
+  [1024, 404],
+  [1004, 390],
+  [988, 398],
+]);
+const innerEdge = fold([
+  [976, 240],
+  [986, 262],
+  [992, 300],
+  [987, 350],
+  [988, 398],
+]);
+const crease = fold([
+  [982, 98],
+  [996, 150],
+  [1002, 220],
+  [1000, 300],
+  [1006, 384],
+]);
+
+// 't VAT, hanging down: the strokes of each letter, then its serifs
+const LETTERS: Point[][] = [
+  [
+    [1050, 136],
+    [1038, 139],
+  ],
+  // T
+  [
+    [1050, 152],
+    [1050, 194],
+  ],
+  [
+    [1050, 173],
+    [1016, 174],
+  ],
+  [
+    [1042, 153],
+    [1057, 153],
+  ],
+  [
+    [1042, 193],
+    [1057, 193],
+  ],
+  [
+    [1016, 167],
+    [1016, 181],
+  ],
+  // V
+  [
+    [1050, 211],
+    [1018, 230],
+    [1050, 249],
+  ],
+  [
+    [1050, 205],
+    [1050, 218],
+  ],
+  [
+    [1050, 242],
+    [1050, 255],
+  ],
+  // A
+  [
+    [1018, 268],
+    [1051, 286],
+    [1018, 304],
+  ],
+  [
+    [1030, 276],
+    [1030, 296],
+  ],
+  [
+    [1018, 262],
+    [1018, 275],
+  ],
+  [
+    [1018, 297],
+    [1018, 310],
+  ],
+  // T
+  [
+    [1054, 322],
+    [1054, 364],
+  ],
+  [
+    [1054, 343],
+    [1020, 344],
+  ],
+  [
+    [1046, 323],
+    [1061, 323],
+  ],
+  [
+    [1046, 363],
+    [1061, 363],
+  ],
+  [
+    [1020, 337],
+    [1020, 351],
+  ],
+];
+const letters: Moving = (t) =>
+  LETTERS.map((stroke) => straight(stroke.map((point) => sway(point, t)))).join(
+    "",
+  );
+
+const potGleam = hatch(
+  Array.from({ length: 17 }, (_, i): [Point, Point] => {
+    const x = 1262 + i * 7.4;
+    const middle = 1 - Math.abs(i - 7.5) / 9;
+    return [
+      [x + 10 + middle * 6, 336 - i * 0.3 + middle * 6],
+      [x - middle * 9, 346 + middle * 34],
+    ];
+  }),
+);
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1580 696"
+  role="img"
+  aria-labelledby="sleeping-brewer-title"
+  class={className}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <title id="sleeping-brewer-title">De Vatter ligt op zijn rug zijn roes uit te slapen, met zijn klak over zijn gezicht. Naast hem ligt een fles leeg te lopen en hangt de vlag van 't VAT slap aan een stok in de grond. De ketel is omgevallen en er is wat krambambouli uit gelopen.</title>
+  <g transform="translate(-150 -18)">
+    <!-- the flag, planted in the ground -->
+    <g>
+      <path d="M967 534L982 72" stroke-width="13" />
+      <path d="M932 550Q946 530 967 532Q990 530 1002 550" stroke-width="5" />
+      <path
+        d="M982 68L973 48L984 26L995 49Z"
+        fill="currentColor"
+        stroke-width="4"
+      />
+      <Wave at={outerEdge} seconds={7} />
+      <Wave at={lowerEdge} seconds={7} />
+      <Wave at={innerEdge} seconds={7} />
+      <Wave at={crease} seconds={7} stroke-width="4" />
+      <Wave
+        at={letters}
+        seconds={7}
+        stroke-width="9"
+        stroke-linecap="butt"
+        stroke-linejoin="miter"
+      />
+    </g>
+
+    <!-- head, with the cap over his face -->
+    <g stroke-width="5">
+      <path
+        d="M214 484L186 504L167 550L184 596L210 603Q228 545 214 484Z"
+        stroke-width="6"
+      />
+      <path
+        d="M223 490C250 470 292 470 313 492Q327 512 322 541Q280 562 227 573Q234 530 223 490Z"
+        fill="currentColor"
+        stroke-width="3"
+      />
+      <path d="M221 590Q234 588 238 596Q238 604 226 604M246 577L240 590" />
+    </g>
+    <!-- chin and neck, collar, jacket, arm, legs -->
+    <g stroke-width="5">
+      <path d="M311 547Q330 541 335 553Q337 566 323 573Q300 582 262 590M323 573Q340 572 352 556M240 604H350" />
+      <g class={styles.belly}>
+        <path d="M348 604C341 580 344 556 356 540L374 520M364 604C357 582 361 558 377 538" />
+        <path d="M374 520C410 484 470 468 535 465C592 464 626 482 644 506" />
+        <path d="M388 514C440 494 530 496 612 516M604 474C616 486 618 502 612 516Q622 560 614 604" />
+        <path d="M628 490Q644 545 634 604M644 506Q658 552 650 604" />
+        <path
+          d="M540 562L526 590M553 560L535 596M566 560L547 598M579 562L561 598M592 566L576 598"
+          stroke-width="2"
+        />
+      </g>
+      <path d="M350 604H432M524 604H652" />
+      <path d="M376 562C366 538 380 516 402 522Q455 555 500 592L588 625M376 562Q418 602 480 630L578 655M572 619L562 651M588 625L578 655" />
+      <path
+        d="M430 556Q442 562 446 574M486 598Q480 612 470 616"
+        stroke-width="3"
+      />
+      <path d="M588 625Q594 625 600 622Q606 614 617 613L631 614Q638 616 636 621Q633 625 626 624L617 626L634 627L647 631Q655 634 653 638Q651 642 645 640Q659 643 658 648Q656 653 648 650Q655 654 652 658Q649 662 642 659Q646 664 641 667Q637 669 629 668L606 665Q590 663 578 655" />
+      <path
+        d="M645 640L634 637L620 637M648 650L634 647L618 647M642 659L630 657L615 656"
+        stroke-width="4"
+      />
+      <path d="M644 506L766 384Q790 362 812 384Q820 394 824 408L872 566M652 604Q674 604 686 588L782 458L828 578" />
+      <path d="M822 562L867 550" />
+      <path d="M828 578L872 566Q880 582 908 584Q936 588 936 604H822ZM822 594H930" />
+      <path d="M712 553L808 556M686 604H822M872 560L1012 564M936 604H1012M1006 564V604" />
+      <path d="M1012 564Q1034 562 1040 538Q1046 516 1060 518Q1076 522 1073 556Q1070 590 1062 604H1012" />
+      <path
+        d="M756 436L772 446M782 392L796 408M742 566L758 574"
+        stroke-width="3"
+      />
+    </g>
+
+    <!-- the pot, tipped over -->
+    <g transform="translate(1355 417) rotate(88) scale(.9) translate(-834 -1200)">
+      <ellipse cx="834" cy="1042" rx="209" ry="64" />
+      <ellipse cx="836" cy="1036" rx="170" ry="43" stroke-width="6" />
+      <path
+        d="M632 1064L605 1108L650 1158Q664 1180 657 1206Q640 1254 646 1282Q654 1304 676 1320Q750 1362 834 1362Q920 1362 994 1320Q1018 1302 1023 1262Q1022 1226 1011 1192Q1006 1172 1018 1156L1047 1112L1030 1064"
+        stroke-width="8"
+      />
+      <path
+        d="M647 1077L660 1112L656 1140L626 1108ZM1015 1081L1028 1114L1006 1141L1002 1112Z"
+        stroke-width="6"
+      />
+      <path d="M676 1322L652 1388L668 1414L712 1340M994 1322L1030 1378L1014 1396L958 1340M794 1362L814 1450H834L850 1362" />
+    </g>
+    <path d={potGleam} stroke-width="2" />
+
+    <!-- what is left in it, and what has run out -->
+    <g transform="translate(90 0)" fill="currentColor" stroke="none">
+      <path d="M1386 512Q1416 503 1446 511C1444 545 1432 568 1418 568C1402 568 1388 545 1386 512Z" />
+      <path d="M1404 556C1408 580 1404 598 1390 616H1450C1438 600 1432 582 1432 556Z" />
+      <path
+        class={styles.puddle}
+        fill-rule="evenodd"
+        d="M1354 640C1344 622 1380 612 1410 612C1454 606 1494 606 1524 614C1564 610 1614 622 1626 640C1634 656 1594 664 1554 662C1514 672 1454 670 1424 662C1390 664 1360 656 1354 640ZM1500 632C1530 628 1564 630 1584 638C1560 636 1530 638 1504 640C1494 640 1492 634 1500 632Z"
+      />
+    </g>
+
+    <!-- the bottle -->
+    <g
+      transform="translate(778 664) rotate(93) translate(-600 -1250)"
+      stroke-width="6"
+    >
+      <path d="M588 1152L587 1208L570 1232L569 1262L573 1346Q601 1360 630 1346L630 1262L627 1232L608 1208L605 1152Q597 1147 588 1152Z" />
+      <path
+        d="M569 1264Q600 1271 629 1264L630 1328Q602 1338 572 1328Z"
+        fill="currentColor"
+        stroke-width="3"
+      />
+      <path
+        d="M590 1338L582 1350M602 1339L592 1354M614 1338L604 1355M625 1335L616 1352"
+        stroke-width="2"
+      />
+    </g>
+    <g transform="translate(168 4)">
+      <path
+        class={`${styles.puddle} ${styles.small}`}
+        d="M708 668C730 662 742 672 768 670C800 664 850 670 856 682C858 694 810 698 780 694C750 700 716 696 712 686C706 680 704 672 708 668ZM784 678C800 676 820 678 830 683C814 683 800 684 788 684C780 684 778 679 784 678Z"
+        fill="currentColor"
+        fill-rule="evenodd"
+        stroke="none"
+      />
+    </g>
+
+    <!-- the spoon -->
+    <g transform="translate(120 12)">
+      <path
+        d="M930 664Q914 636 932 632Q944 634 950 648Q958 654 980 654L1130 662M930 664Q960 662 990 664L1130 672"
+        stroke-width="5"
+      ></path>
+      <ellipse
+        cx="1132"
+        cy="667"
+        rx="3.5"
+        ry="12"
+        fill="currentColor"
+        stroke-width="3"
+      ></ellipse>
+    </g>
+
+    <g stroke-width="6">
+      <path class={styles.z} d="M286 424h24l-24 26h24" />
+      <path class={styles.z} d="M330 358h34l-34 37h34" />
+      <path class={styles.z} d="M388 270h46l-46 50h46" />
+    </g>
+  </g>
+</svg>

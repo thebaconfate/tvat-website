@@ -1,0 +1,11 @@
+---
+import styles from "./Lyrics.module.css";
+
+interface Props {
+  lines: string[];
+}
+
+const { lines } = Astro.props;
+---
+
+<p>{lines.map((line) => <span class={styles.line}>{line}</span>)}</p>

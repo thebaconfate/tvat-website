@@ -1,0 +1,60 @@
+.languages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.language {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0.5rem;
+  border: 2px solid rgba(100, 53, 152, 0.25);
+  border-radius: 8px;
+  background-color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.language:hover:not(:disabled),
+.selected {
+  border-color: var(--color-primary);
+}
+
+.language:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.language:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.language img {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.name {
+  color: black;
+  font-weight: 600;
+}
+
+.remaining {
+  font-size: 0.875rem;
+}
+
+@media (min-width: 600px) {
+  .languages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .language img {
+    width: 6rem;
+    height: 6rem;
+  }
+}

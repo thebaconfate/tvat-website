@@ -1,0 +1,45 @@
+---
+import KrambambouliPage from "./KrambambouliPage.astro";
+import { krambambouliService } from "@/lib/services/krambambouli";
+import type {
+  DeliveryZoneData,
+  KrambambouliProductData,
+  PickupLocationData,
+} from "@/lib/domain/krambambouli";
+
+let formActive = false;
+let errors: unknown;
+let products: KrambambouliProductData[] | null = [];
+let pickupLocations: PickupLocationData[] | null = [];
+let deliveryLocations: DeliveryZoneData[] | null = [];
+try {
+  const [
+    active,
+    loadedProducts,
+    loadedPickupLocations,
+    loadedDeliveryLocations,
+  ] = await Promise.all([
+    krambambouliService.formActive(),
+    krambambouliService.getKrambambouliProducts(),
+    krambambouliService.getPickupLocations(),
+    krambambouliService.getDeliveryLocations(),
+  ]);
+  formActive = Boolean(active);
+  if (formActive) {
+    products = loadedProducts;
+    pickupLocations = loadedPickupLocations;
+    deliveryLocations = loadedDeliveryLocations;
+    deliveryLocations?.sort((loc1, loc2) => loc1.price - loc2.price);
+  }
+} catch (e) {
+  errors = e;
+}
+---
+
+<KrambambouliPage
+  errors={errors}
+  formActive={formActive}
+  products={products}
+  pickupLocations={pickupLocations}
+  deliveryLocations={deliveryLocations}
+/>

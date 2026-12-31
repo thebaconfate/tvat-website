@@ -221,10 +221,13 @@ export default function KrambambouliForm({
 
       if (!response.ok) {
         if (response.status < 500) pendingOrder.current = null;
+        const closed = response.status === 403;
         setMessage({
           variant: "error",
-          title: "Er ging iets mis",
-          text: retryText,
+          title: closed ? "Bestellen kan niet meer" : "Er ging iets mis",
+          text: closed
+            ? "De verkoop is intussen gesloten. Je bestelling is niet geplaatst."
+            : retryText,
         });
         return;
       }
@@ -681,8 +684,8 @@ export default function KrambambouliForm({
           <div className={styles.submitButtonContainer}>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Bezig met bestellen…" : "Bestellen"}
+                <Button type="submit" pending={isSubmitting}>
+                  Bestellen
                 </Button>
               )}
             </form.Subscribe>

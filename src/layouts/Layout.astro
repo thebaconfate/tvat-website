@@ -25,7 +25,7 @@ const { title } = Astro.props;
     <title>{title}</title>
   </head>
   <body class={styles.page}>
-    <header>
+    <header class={styles.siteHeader}>
       <div class={styles.logo}>
         <a href={ROUTES.HOME.url}>
           <Vatschild />
@@ -36,21 +36,42 @@ const { title } = Astro.props;
       </Navigation>
     </header>
     <slot />
-    <footer>
-      <div>
-        <h2>'t VAT Brussel</h2>
+    <footer class={styles.siteFooter}>
+      <div class={styles.club}>
+        <div class={styles.crest} aria-hidden="true">
+          <Vatschild />
+        </div>
+        <div>
+          <p class={styles.clubName}>'t VAT Brussel</p>
+          <p class={styles.motto}>Pro ambiantia et joewissantia</p>
+        </div>
       </div>
-      <div class={styles.socialsContainer}>
-        <a href="https://www.facebook.com/tvatbrussel/">
-          <Facebook />
-        </a>
-        <a href="https://www.instagram.com/tvat_brussel/?hl=en">
-          <Instagram />
-        </a>
-        <a href="mailto:tvatinfo@gmail.com">
-          <Mail />
-        </a>
-      </div>
+      <ul class={styles.socials}>
+        <li>
+          <a href="https://www.facebook.com/tvatbrussel/">
+            <span aria-hidden="true">
+              <Facebook />
+            </span>
+            Facebook
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/tvat_brussel/?hl=en">
+            <span aria-hidden="true">
+              <Instagram />
+            </span>
+            Instagram
+          </a>
+        </li>
+        <li>
+          <a href="mailto:tvatinfo@gmail.com">
+            <span aria-hidden="true">
+              <Mail />
+            </span>
+            tvatinfo@gmail.com
+          </a>
+        </li>
+      </ul>
     </footer>
   </body>
 </html>
