@@ -1,4 +1,5 @@
 import Checkbox from "@/components/ui/Checkbox";
+import { toast } from "@/components/ui/toast";
 import type { OrderData, OrderPatch } from "@/lib/domain/krambambouli";
 import styles from "./KrambambouliOrderItem.module.css";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
@@ -20,7 +21,6 @@ export default function KrambambouliOrderItem({
   onUpdate,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const [error, setError] = useState<unknown>();
   const [saving, startSaving] = useTransition();
   const [order, applyPatch] = useOptimistic(
     savedOrder,
@@ -29,13 +29,21 @@ export default function KrambambouliOrderItem({
 
   const updateOrder = (patch: OrderPatch) => {
     if (saving) return;
-    setError(undefined);
     startSaving(async () => {
       applyPatch(patch);
       try {
         await onUpdate(patch);
       } catch (e) {
-        setError(e);
+        const order = `Bestelling #${savedOrder.orderNumber}`;
+        toast.error(
+          httpErrorMessage(
+            e,
+            `${order}: opslaan mislukt, probeer het opnieuw.`,
+            {
+              404: `${order} bestaat niet meer.`,
+            },
+          ),
+        );
       }
     });
   };
@@ -79,16 +87,6 @@ export default function KrambambouliOrderItem({
           />
         </td>
       </tr>
-
-      {error != null && (
-        <tr className={rowClass}>
-          <td colSpan={7} className={styles.errorCell} role="alert">
-            {httpErrorMessage(error, "Opslaan mislukt, probeer het opnieuw.", {
-              404: "Deze bestelling bestaat niet meer.",
-            })}
-          </td>
-        </tr>
-      )}
 
       {/* Expandable Details Drawer */}
       <tr className={detailRowClass}>

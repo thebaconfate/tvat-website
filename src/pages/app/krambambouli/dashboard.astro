@@ -3,6 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import { krambambouliService } from "@/lib/services/krambambouli";
 import { getLocale } from "@/lib/utils";
 import KrambambouliOrderList from "@/components/app/krambambouli/KrambambouliOrderList";
+import Toaster from "@/components/ui/Toaster";
 import type { Page } from "@/lib/domain/page";
 import type { OrderData } from "@/lib/domain/krambambouli";
 
@@ -13,4 +14,5 @@ const locale = getLocale(Astro.request);
 
 <Layout title={title}>
   <KrambambouliOrderList page={page} locale={locale} client:load />
+  <Toaster client:load />
 </Layout>
