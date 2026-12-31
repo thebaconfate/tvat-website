@@ -1,37 +1,3 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  color: var(--text-colour);
-}
-
-:root {
-  --color-primary: rgb(100, 53, 152);
-  /* Plum (wine purple): secondary, tertiary and stepper buttons. */
-  --color-accent: #6b1f4f;
-  --color-tint: rgb(243, 238, 248);
-  /* Muted grey for icons inside fields. */
-  --color-muted: #77727e;
-  --color-success: rgb(54, 149, 34);
-  --color-warning: rgb(255, 239, 62);
-  --color-danger: rgb(175, 36, 36);
-
-  --btn-primary-bg: var(--color-primary);
-  --btn-primary-hover-bg: rgb(80, 40, 125);
-  --btn-primary-text: white;
-
-  --color-success-bg: rgba(54, 149, 34, 0.1);
-  --color-success-text: rgb(54, 149, 34);
-
-  --color-warning-bg: rgba(255, 239, 62, 0.2);
-  --color-warning-text: white;
-
-  --color-danger-bg: rgba(175, 36, 36, 0.1);
-  --color-danger-text: white;
-
-  --logo-width: 3rem;
-}
-
 .siteHeader {
   display: flex;
   flex-direction: row;
@@ -57,14 +23,6 @@
   height: 100%;
   object-fit: contain;
   flex-shrink: 0;
-}
-
-body {
-  display: flex;
-  flex-direction: column;
-  --standard-padding: 0.5rem;
-  --text-colour: #585858;
-  overflow-x: hidden;
 }
 
 .siteFooter {
@@ -189,18 +147,5 @@ body {
   .siteHeader {
     position: relative;
     z-index: unset;
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    --standard-padding: 2rem;
-  }
-}
-
-@media (min-width: 768px) {
-  body {
-    --logo-width: 4rem;
-    --standard-padding: 1rem;
   }
 }
