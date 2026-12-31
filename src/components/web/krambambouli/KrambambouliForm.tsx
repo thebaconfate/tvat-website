@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import styles from "./KrambambouliForm.module.css";
-import { Popup } from "@/components/ui/Popup";
-import { PopupEnum } from "@/lib/popup";
+import Dialog from "@/components/ui/Dialog";
 import {
   DeliveryOptionEnum,
   deliveryOptionEnumSchema,
@@ -81,11 +80,11 @@ export default function KrambambouliForm({
     }
     return Array.from(map.values());
   }, [deliveryLocations]);
-  const [popup, setPopup] = useState({
-    title: PopupEnum.SUCCESS,
-    text: "",
-    show: false,
-  });
+  const [message, setMessage] = useState<{
+    variant: "success" | "error";
+    title: string;
+    text: string;
+  } | null>(null);
 
   const formSchema = useMemo(
     () =>
@@ -212,17 +211,21 @@ export default function KrambambouliForm({
           body: JSON.stringify({ ...payload, id: pendingOrder.current.id }),
         });
       } catch (_: any) {
-        setPopup({
-          title: PopupEnum.ERROR,
+        setMessage({
+          variant: "error",
+          title: "Er ging iets mis",
           text: "Je bestelling kon niet verstuurd worden. Controleer je internetverbinding en probeer het opnieuw.",
-          show: true,
         });
         return;
       }
 
       if (!response.ok) {
         if (response.status < 500) pendingOrder.current = null;
-        setPopup({ title: PopupEnum.ERROR, text: retryText, show: true });
+        setMessage({
+          variant: "error",
+          title: "Er ging iets mis",
+          text: retryText,
+        });
         return;
       }
 
@@ -233,17 +236,21 @@ export default function KrambambouliForm({
         order = orderSchema.parse(responsePayload);
         emailSent = responsePayload.emailSent;
       } catch (e) {
-        setPopup({ title: PopupEnum.ERROR, text: retryText, show: true });
+        setMessage({
+          variant: "error",
+          title: "Er ging iets mis",
+          text: retryText,
+        });
         return;
       }
 
-      setPopup({
-        title: PopupEnum.SUCCESS,
+      setMessage({
+        variant: "success",
+        title: "Bestelling ontvangen",
         text:
           emailSent === false
             ? `Bedankt! Jouw bestelling (#${order.orderNumber}) is succesvol ontvangen.\n\nHelaas konden we je geen e-mail met de betalingsinstructies sturen. Contacteer ons om je bestelling te betalen.`
             : `Bedankt! Jouw bestelling (#${order.orderNumber}) is succesvol ontvangen.\n\nWe hebben een e-mail gestuurd met de betalingsinstructies. Check ook je ongewenste mailbox (spam) als je deze niet meteen ziet.`,
-        show: true,
       });
       pendingOrder.current = null;
       form.reset();
@@ -259,10 +266,10 @@ export default function KrambambouliForm({
 
       const allErrors = [...fieldErrors, ...formErrors];
 
-      setPopup({
-        title: PopupEnum.ERROR,
+      setMessage({
+        variant: "error",
+        title: "Controleer je bestelling",
         text: allErrors[0] ?? "Er is iets misgegaan, probeer het later opnieuw",
-        show: true,
       });
     },
   });
@@ -292,10 +299,6 @@ export default function KrambambouliForm({
 
   const deliveryEndDate = new Date(deliveryStartDate);
   deliveryEndDate.setDate(deliveryEndDate.getDate() + 10);
-
-  function closePopup() {
-    setPopup({ ...popup, show: false });
-  }
 
   return (
     <div className={styles.formContainer}>
@@ -686,12 +689,14 @@ export default function KrambambouliForm({
           </div>
         </div>
       </form>
-      {popup.show && (
-        <Popup
-          title={popup.title}
-          message={popup.text}
-          onClose={closePopup}
-        ></Popup>
+      {message && (
+        <Dialog
+          title={message.title}
+          variant={message.variant}
+          onClose={() => setMessage(null)}
+        >
+          {message.text}
+        </Dialog>
       )}
     </div>
   );
