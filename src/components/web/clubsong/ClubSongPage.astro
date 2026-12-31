@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import lustrumEtiket from "@/assets/images/Lustrum-Etiket.png";
 import button from "@/components/ui/Button.module.css";
+import card from "@/components/ui/Card.module.css";
 import Lyrics from "./Lyrics.astro";
 import styles from "./ClubSongPage.module.css";
 
@@ -151,8 +152,8 @@ const songs: Song[] = [
                 <div
                   class={
                     finale
-                      ? styles.refrain
-                      : `${styles.refrain} ${styles.repeated}`
+                      ? `${card.card} ${styles.refrain}`
+                      : `${card.card} ${styles.refrain} ${styles.repeated}`
                   }
                 >
                   <h3>{finale ? "Laatste refrein" : "Refrein"}</h3>
@@ -168,7 +169,7 @@ const songs: Song[] = [
           })}
         </ol>
         <div class={styles.side} aria-hidden="true">
-          <div class={styles.refrain}>
+          <div class={`${card.card} ${styles.refrain}`}>
             <h3>Refrein</h3>
             <Lyrics lines={song.refrain} />
           </div>

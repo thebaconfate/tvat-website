@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import card from "@/components/ui/Card.module.css";
 import type { Song } from "@/lib/codex-challenge";
 import { useEffect, useRef, useState } from "react";
 import Challenge from "./Challenge";
@@ -62,7 +63,7 @@ export default function CodexChallenge({ songs, flagImages }: Props) {
             <img src="/codexkennis-challenge-pin.svg" alt="" />
           </section>
           <div className={styles.modes}>
-            <section>
+            <section className={card.card}>
               <h2>Oefenen</h2>
               <p>
                 Kies een taal en je krijgt een willekeurig lied, zo vaak je wil.
@@ -72,7 +73,7 @@ export default function CodexChallenge({ songs, flagImages }: Props) {
                 Oefenen
               </Button>
             </section>
-            <section>
+            <section className={card.card}>
               <h2>De challenge</h2>
               <p>
                 Zing van elk lied de eerste strofe en het refrein, met codex,
