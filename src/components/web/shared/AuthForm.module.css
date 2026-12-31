@@ -1,0 +1,115 @@
+/* The login, forgot password and reset password forms, inside AuthPage. */
+.form {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.form h2 {
+  color: black;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.form label {
+  color: black;
+}
+
+.form input {
+  min-height: 3rem;
+  padding-inline-start: 0.875rem;
+}
+
+.form a {
+  color: var(--color-primary);
+}
+
+.form a:hover {
+  color: var(--btn-primary-hover-bg);
+}
+
+.form a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.form .submit {
+  min-height: 3rem;
+  font-size: 1.0625rem;
+}
+
+/* A link that is the next step, looking like the submit button. */
+.form .buttonLink {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.form .buttonLink:hover {
+  background-color: var(--btn-primary-hover-bg);
+  color: var(--btn-primary-text);
+}
+
+.form .backLink {
+  justify-self: center;
+}
+
+/* The password field, with the "forgot password" link level with its label. */
+.passwordField {
+  position: relative;
+}
+
+.form .forgotLink {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.note {
+  font-size: 0.875rem;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 8px;
+  background-color: var(--color-danger-bg);
+}
+
+.error,
+.error * {
+  color: #8a1c1c;
+}
+
+.error svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.statusIcon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background-color: var(--color-success-bg);
+}
+
+.statusIcon svg,
+.statusIcon svg * {
+  color: var(--color-success);
+}
