@@ -1,6 +1,42 @@
+.busy {
+  --stein: url("./cursors/stein-1.svg");
+}
+
 .busy,
 .busy * {
   cursor:
-    url("/cursors/mug.svg") 14 20,
+    var(--stein) 13 18,
     progress !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .busy {
+    animation: steam 0.84s step-end infinite;
+  }
+}
+
+@keyframes steam {
+  0% {
+    --stein: url("./cursors/stein-1.svg");
+  }
+
+  16.66% {
+    --stein: url("./cursors/stein-2.svg");
+  }
+
+  33.33% {
+    --stein: url("./cursors/stein-3.svg");
+  }
+
+  50% {
+    --stein: url("./cursors/stein-4.svg");
+  }
+
+  66.66% {
+    --stein: url("./cursors/stein-5.svg");
+  }
+
+  83.33% {
+    --stein: url("./cursors/stein-6.svg");
+  }
 }
