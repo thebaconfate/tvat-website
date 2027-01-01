@@ -33,7 +33,7 @@ export function getEnv(
 }
 
 export const config: Config = {
-  siteUrl: getEnv("SITE_URL", "https://www.tvat.be"),
+  siteUrl: getEnv("SITE_URL"),
   database: {
     host: getEnv("DB_HOST"),
     port: parseInt(getEnv("DB_PORT")),
