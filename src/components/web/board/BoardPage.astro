@@ -1,6 +1,11 @@
 ---
-import { compareBoardRoles } from "@/lib/board/board-role";
-import { BoardYear } from "@/lib/board/board-year";
+import { getCollection } from "astro:content";
+import button from "@/components/ui/Button.module.css";
+import { boardPhotoId } from "@/lib/board/board-photo";
+import { boardPeople, boardRows } from "@/lib/board/board-rows";
+import type { BoardYear } from "@/lib/board/board-year";
+import { ROUTES } from "@/lib/routes";
+import BoardHero from "./BoardHero.astro";
 import BoardMemberItem from "./BoardMemberItem.astro";
 import styles from "./BoardPage.module.css";
 
@@ -10,49 +15,88 @@ interface Props {
   nextTerm?: string;
 }
 const { boardYear, nextTerm, previousTerm } = Astro.props;
-boardYear.boardMembers.sort((a, b) => {
-  const r = compareBoardRoles(a.boardRole, b.boardRole);
-  if (r === 0) return a.name.localeCompare(b.name);
-  else return r;
-});
-const isLastTerm = !previousTerm;
-const isFirstTerm = !nextTerm;
-const navigatinContainerStyle = isFirstTerm
-  ? styles.flexEnd
-  : isLastTerm
-    ? styles.flexStart
-    : styles.spaceBetween;
+const { term } = boardYear;
 
-const boardSize = boardYear.boardMembers.length;
+const photos = new Map(
+  (await getCollection("boardPhotos")).map(({ id, data }) => [id, data.src]),
+);
+const people = boardPeople(boardYear.boardMembers);
+const rows = boardRows(people);
+const onlyPraeses = people.length === 1;
 ---
 
 <main class={styles.main}>
-  <h1 class={styles.term}>{`Bestuursjaar ${boardYear.term}`}</h1>
-  <div
-    class=`${styles.boardyearsNavigationContainer} ${navigatinContainerStyle}`
-  >
-    {
-      !isFirstTerm && (
-        <a class={styles.boardyearsNavigation} href={nextTerm}>
-          <span class={`${styles.arrow} ${styles.previous}`}>{nextTerm}</span>
+  <BoardHero>
+    <h1>
+      Bestuur <span>{term}</span>
+    </h1>
+    <nav class={styles.years} aria-label="Andere bestuursjaren">
+      {previousTerm && (
+        <a
+          class={`${button.button} ${button.primary}`}
+          href={`${ROUTES.BOARD.url}/${previousTerm}`}
+          aria-label={`Vorig bestuur, ${previousTerm}`}
+        >
+          ← {previousTerm}
         </a>
-      )
-    }
-    {
-      !isLastTerm && (
-        <a class={styles.boardyearsNavigation} href={previousTerm}>
-          <span class={`${styles.arrow} ${styles.next}`}>{previousTerm}</span>
+      )}
+      {nextTerm && (
+        <a
+          class={`${button.button} ${button.primary}`}
+          href={`${ROUTES.BOARD.url}/${nextTerm}`}
+          aria-label={`Volgend bestuur, ${nextTerm}`}
+        >
+          {nextTerm} →
         </a>
-      )
-    }
-  </div>
-  <div
-    class={`${styles.boardContainer} ${boardSize === 1 ? styles.single : styles.multiple}`}
-  >
-    {
-      boardYear.boardMembers.map((m, index) => (
-        <BoardMemberItem boardMember={m} term={boardYear.term} index={index} />
-      ))
-    }
+      )}
+      <a class={styles.allBoards} href={ROUTES.BOARD.url}>
+        Alle besturen
+      </a>
+    </nav>
+  </BoardHero>
+
+  <div class:list={[styles.board, onlyPraeses && styles.onlyPraeses]}>
+    {rows.map(({ size, people: row }) => (
+      <section>
+        {size === "fourth" && <h2>Medewerkers</h2>}
+        <ul
+          class:list={[
+            styles.row,
+            styles[size],
+            size === "second" && row.length === 4 && styles.four,
+          ]}
+        >
+          {row.map((person) => (
+            <BoardMemberItem
+              person={person}
+              photo={photos.get(boardPhotoId(term, person.name))}
+              color={people.indexOf(person)}
+              showRoles={size !== "fourth"}
+            />
+          ))}
+        </ul>
+      </section>
+    ))}
+    {onlyPraeses && (
+      <section class={styles.question}>
+        <h2>Wie zat er nog in dit bestuur?</h2>
+        <p>
+          Van {term} kennen we alleen de praeses. Was je erbij, of heb je nog
+          een foto? <a href={ROUTES.CONTACT.url}>Laat het ons weten</a>.
+        </p>
+      </section>
+    )}
   </div>
 </main>
+
+<script>
+  const frames = document.querySelectorAll<HTMLButtonElement>(
+    "button[data-badges]",
+  );
+  for (const frame of frames)
+    frame.addEventListener("click", () => {
+      const open = frame.getAttribute("aria-pressed") !== "true";
+      for (const other of frames)
+        other.setAttribute("aria-pressed", String(other === frame && open));
+    });
+</script>
