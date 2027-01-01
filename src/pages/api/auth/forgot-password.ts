@@ -1,6 +1,5 @@
 import type { APIContext } from "astro";
 import z4 from "zod/v4";
-import { config } from "@/lib/config";
 import { authService } from "@/lib/services/auth";
 
 export async function POST({ request }: APIContext) {
@@ -10,6 +9,6 @@ export async function POST({ request }: APIContext) {
   });
   const data = validator.parse(rawData);
   const email = data.email;
-  await authService.forgotPassword(email, config.siteUrl);
+  await authService.forgotPassword(email);
   return new Response();
 }
