@@ -11,6 +11,7 @@ import { database } from "@/lib/infrastructure/database";
 import { mailService } from "../mail/mail.service";
 import { ROUTES } from "@/lib/routes";
 import { InvalidTokenError } from "./auth.errors";
+import { config } from "@/lib/config";
 
 class AuthService {
   private secretKey = crypto.randomBytes(64).toString("hex");
@@ -50,12 +51,7 @@ class AuthService {
     return this.verifyToken(token);
   }
 
-  async forgotPassword(email: string, siteOrigin: string) {
-    // NOTE: The removal of expired tokens must be a separate query, otherwise
-    // this method becomes vulnerable to timing attacks. An attacker can figure
-    // out which email exists by timing the response time of the combined query.
-    // By using two separate queries the response time is the baseline of the
-    // heaviest query.
+  async forgotPassword(email: string) {
     const userPromise = this.userService.getUserByEmail(email);
     const deletePromises = Promise.all([
       database.query(
@@ -82,7 +78,7 @@ class AuthService {
     const hashedToken = createHash("sha256").update(token).digest("base64url");
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + 10 * 60 * 1000);
-    const resetURL = new URL(ROUTES.RESET_PASSWORD.url, siteOrigin);
+    const resetURL = new URL(ROUTES.RESET_PASSWORD.url, config.siteUrl);
     resetURL.searchParams.append("token", token);
     try {
       await Promise.all([
