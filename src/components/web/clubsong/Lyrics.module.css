@@ -1,0 +1,7 @@
+/* One line of a song on its own line; a line that wraps hangs indented. */
+.line {
+  display: block;
+  padding-left: 1.25em;
+  color: inherit;
+  text-indent: -1.25em;
+}

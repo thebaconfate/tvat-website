@@ -16,6 +16,7 @@ export const ROUTES = {
   HISTORY: { url: "/history" },
   LOGIN: { url: "/login" },
   LOGOUT: { url: "/logout" },
+  FORGOT_PASSWORD: { url: "/forgot-password" },
   RESET_PASSWORD: { url: "/reset-password" },
   BOARD: { url: `${BOARD_PREFIX}` },
   CODEX: {

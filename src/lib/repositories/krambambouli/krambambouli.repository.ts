@@ -40,10 +40,9 @@ type OrderQueryResult = {
   pickupLocationName: string;
 };
 
-/**
- * Which `krambambouli_orders` column each patchable field writes to.
- * Column names are interpolated into SQL, so they must only ever come from here.
- */
+const orderFirstName = "COALESCE(o.first_name, c.first_name)";
+const orderLastName = "COALESCE(o.last_name, c.last_name)";
+
 const orderPatchColumns = {
   paid: "paid",
   received: "received",
@@ -55,8 +54,8 @@ export class KrambambouliRepository extends Repository {
       SELECT
         o.id,
         o.order_number AS "orderNumber",
-        c.first_name AS "firstName",
-        c.last_name AS "lastName",
+        ${orderFirstName} AS "firstName",
+        ${orderLastName} AS "lastName",
         c.email,
         o.delivery_option AS "deliveryOption",
         o.pickup_location_id AS "pickupLocationId",
@@ -102,7 +101,7 @@ export class KrambambouliRepository extends Repository {
     const result: QueryResult<{ configValue: boolean }> =
       await this.db.query(sql);
     const [row] = result.rows;
-    return row.configValue ?? false;
+    return row?.configValue ?? false; // no row: closed
   }
 
   async findActiveProducts(): Promise<KrambambouliProductData[] | null> {
@@ -154,10 +153,6 @@ export class KrambambouliRepository extends Repository {
     return result.rows;
   }
 
-  /**
-   * Creates the order. Returns null when an order with `order.id` already exists
-   * (a resubmission), in which case nothing is inserted.
-   */
   async createOrder(
     order: KrambambouliOrderFormData,
   ): Promise<OrderData | null> {
@@ -166,14 +161,9 @@ export class KrambambouliRepository extends Repository {
 
       upsert_customer AS (
           INSERT INTO customers (email, first_name, last_name)
-          VALUES ($1, $2, $3)
-          ON CONFLICT (email) DO UPDATE
-            SET first_name = EXCLUDED.first_name,
-                last_name = EXCLUDED.last_name
-          -- Return the customer fields here: the final SELECT can't read a customer
-          -- inserted in this same statement from the customers table (all parts of a
-          -- WITH statement see the same snapshot), so it joins this CTE instead.
-          RETURNING id as customer_id, email, first_name, last_name
+          VALUES (lower($1), $2, $3)
+          ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
+          RETURNING id as customer_id, email
       ),
 
       cart AS (
@@ -214,6 +204,8 @@ export class KrambambouliRepository extends Repository {
           INSERT INTO krambambouli_orders (
               id,
               customer_id,
+              first_name,
+              last_name,
               delivery_option,
               pickup_location_id,
               delivery_fee,
@@ -222,6 +214,8 @@ export class KrambambouliRepository extends Repository {
           SELECT
             COALESCE($13::uuid, gen_random_uuid()),
             c.customer_id,
+            $2,
+            $3,
             $6::varchar,
             CASE WHEN $6 = 'pickup' THEN $7::int ELSE NULL END,
             ct.delivery_fee,
@@ -261,8 +255,8 @@ export class KrambambouliRepository extends Repository {
       SELECT
         o.id,
         o.order_number AS "orderNumber",
-        c.first_name AS "firstName",
-        c.last_name AS "lastName",
+        o.first_name AS "firstName",
+        o.last_name AS "lastName",
         c.email,
         o.delivery_option AS "deliveryOption",
         o.pickup_location_id AS "pickupLocationId",
@@ -297,8 +291,8 @@ export class KrambambouliRepository extends Repository {
         GROUP BY
             o.id,
             o.order_number,
-            c.first_name,
-            c.last_name,
+            o.first_name,
+            o.last_name,
             c.email,
             o.delivery_option,
             o.pickup_location_id,
@@ -412,7 +406,7 @@ export class KrambambouliRepository extends Repository {
     if (filters.name && filters.name.trim() !== "") {
       params.push(`%${filters.name.trim()}%`);
       conditions.push(
-        `(c.first_name || ' ' || c.last_name) ILIKE $${params.length}`,
+        `(${orderFirstName} || ' ' || ${orderLastName}) ILIKE $${params.length}`,
       );
     }
 
@@ -445,6 +439,8 @@ export class KrambambouliRepository extends Repository {
             o.id,
             o.order_number,
             o.customer_id,
+            ${orderFirstName} AS first_name,
+            ${orderLastName} AS last_name,
             o.delivery_option,
             o.total_owed,
             o.paid,
@@ -462,8 +458,8 @@ export class KrambambouliRepository extends Repository {
 
       SELECT
         po.id as id,
-        c.first_name as "firstName",
-        c.last_name as "lastName",
+        po.first_name as "firstName",
+        po.last_name as "lastName",
         po.order_number as "orderNumber",
         po.pickup_location_id as "pickupLocationId",
         c.email as email,
@@ -499,8 +495,8 @@ export class KrambambouliRepository extends Repository {
       LEFT JOIN krambambouli_delivery_locations dl ON dl.order_id = po.id
       GROUP BY
         po.id,
-        c.first_name,
-        c.last_name,
+        po.first_name,
+        po.last_name,
         po.order_number,
         c.email,
         po.total_owed,

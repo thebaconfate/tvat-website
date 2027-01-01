@@ -1,60 +1,11 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import KrambambouliPage from "@/components/web/krambambouli/KrambambouliPage.astro";
-import { krambambouliService } from "@/lib/services/krambambouli";
-import type {
-  DeliveryZoneData,
-  KrambambouliProductData,
-  PickupLocationData,
-} from "@/lib/domain/krambambouli";
-
-const title = "Krambambouli";
-
-const [
-  formActivePromise,
-  productsPromise,
-  pickupLocationsPromise,
-  deliveryLocationsPromise,
-] = [
-  krambambouliService.formActive(),
-  krambambouliService.getKrambambouliProducts(),
-  krambambouliService.getPickupLocations(),
-  krambambouliService.getDeliveryLocations(),
-];
-
-let formActive, errors;
-let products: KrambambouliProductData[] | null,
-  pickupLocations: PickupLocationData[] | null,
-  deliveryLocations: DeliveryZoneData[] | null;
-try {
-  formActive = await formActivePromise;
-  if (formActive) {
-    [products, pickupLocations, deliveryLocations] = await Promise.all([
-      productsPromise,
-      pickupLocationsPromise,
-      deliveryLocationsPromise,
-    ]);
-  } else {
-    // Empty arrays have to be created otherwise you use the reference to the same
-    // array => unexpected behavior
-    [products, pickupLocations, deliveryLocations] = [[], [], []];
-  }
-  deliveryLocations?.sort((loc1, loc2) => loc1.price - loc2.price);
-} catch (e) {
-  errors = e;
-  [products, pickupLocations, deliveryLocations] = Array.from(
-    { length: 3 },
-    () => [],
-  );
-}
+import KrambambouliContent from "@/components/web/krambambouli/KrambambouliContent.astro";
+import KrambambouliLoading from "@/components/web/krambambouli/KrambambouliLoading.astro";
 ---
 
-<Layout title={title}>
-  <KrambambouliPage
-    errors={errors}
-    formActive={formActive || false}
-    products={products}
-    pickupLocations={pickupLocations}
-    deliveryLocations={deliveryLocations}
-  />
+<Layout title="Krambambouli">
+  <KrambambouliContent server:defer>
+    <KrambambouliLoading slot="fallback" />
+  </KrambambouliContent>
 </Layout>

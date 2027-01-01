@@ -11,11 +11,11 @@ export const userSchema = z.object({
 
 export const passwordSchema = z
   .string()
-  .min(8, "Password must be at least 8 characters in length")
-  .regex(/[a-z]/, "Password must contain a lowercase letter")
-  .regex(/[A-Z]/, "Password must contain an uppercase letter")
-  .regex(/[0-9]/, "Password must contain a number")
-  .regex(/[^A-Za-z0-9]/, "Password must contain a special character");
+  .min(8, "Gebruik minstens 8 tekens")
+  .regex(/[a-z]/, "Voeg een kleine letter toe")
+  .regex(/[A-Z]/, "Voeg een hoofdletter toe")
+  .regex(/[0-9]/, "Voeg een cijfer toe")
+  .regex(/[^A-Za-z0-9]/, "Voeg een speciaal teken toe");
 
 export const newUserSchema = userSchema
   .omit({ id: true })

@@ -28,6 +28,28 @@
   transform: none;
 }
 
+.pending {
+  position: relative;
+}
+
+.pendingText {
+  color: inherit;
+  animation: hide 0s 300ms forwards;
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: inherit;
+}
+
+@keyframes hide {
+  to {
+    opacity: 0;
+  }
+}
+
 .primary {
   background-color: var(--btn-primary-bg);
   color: var(--btn-primary-text);

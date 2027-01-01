@@ -1,0 +1,14 @@
+/* CSS can't stop an <animate>, so the line is there twice and only one of them shows. */
+.moving {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .still {
+    display: none;
+  }
+
+  .moving {
+    display: inline;
+  }
+}

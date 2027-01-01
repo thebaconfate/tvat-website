@@ -1,30 +1,241 @@
-.content {
-  margin: 0 10%;
+.top {
+  --gutter: max(1.25rem, calc((100vw - 68rem) / 2));
+  line-height: 1.6;
+  outline: none;
+}
+
+.top h2 {
+  color: var(--color-primary);
+  font-size: clamp(1.375rem, 1.2rem + 1vw, 1.875rem);
+  line-height: 1.25;
+}
+
+.top h3 {
+  color: black;
+  font-size: 1.125rem;
+}
+
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem var(--gutter);
+  background: linear-gradient(
+    135deg,
+    rgb(54, 149, 34, 0.6) 0 8%,
+    rgb(100, 53, 152, 0.6) 8% 94%,
+    rgb(175, 36, 36, 0.6) 94%
+  );
+}
+
+.hero > div {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+}
+
+.hero h1,
+.hero p {
+  color: black;
+}
+
+.hero h1 {
+  font-size: clamp(2.25rem, 1.75rem + 2.5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.hero p {
+  font-size: 1.125rem;
+}
+
+.hero img {
+  width: min(80%, 16rem);
+  margin-inline: auto;
+}
+
+.modes {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2.5rem var(--gutter) 3.5rem;
+}
+
+.modes > section {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
 }
 
-.challengeInformation {
-  text-align: center;
-  display: grid;
-  gap: 0.7rem;
+.modes button {
+  margin-top: auto;
+  padding-block: 0.7rem;
 }
 
-.challengeContainer {
+.rules {
   display: grid;
-  justify-items: center;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+}
+
+.rules strong {
+  color: black;
+}
+
+.game {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100% - 2.5rem, 44rem);
+  margin-inline: auto;
+  padding-block: 2rem 3.5rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.buttonContainer {
-  display: flex;
-  justify-content: center;
-  gap: 10%;
+.score {
+  font-size: 1.25rem;
 }
 
-.scoreButtonsContainer {
+.score strong {
+  color: black;
+  font-size: 1.75rem;
+}
+
+.progress {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5%;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.progress li {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.progress li span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.progress .two {
+  background-color: var(--color-success);
+}
+
+.progress .one {
+  background-color: var(--color-warning);
+}
+
+.progress .zero {
+  background-color: var(--color-danger);
+}
+
+.points {
+  display: grid;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.points > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.points button {
+  padding: 0.9rem 0.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.result {
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.result p {
+  color: black;
+}
+
+.result .verdict {
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.passed {
+  background-color: var(--color-success-bg);
+}
+
+.failed {
+  background-color: var(--color-danger-bg);
+}
+
+.overview {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+
+.overview h3,
+.overview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.overview ul {
+  list-style: none;
+}
+
+.overview li {
+  padding-block: 0.35rem;
+  border-top: 1px solid rgba(100, 53, 152, 0.2);
+}
+
+@media (min-width: 600px) {
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 2.5rem;
+    background: linear-gradient(
+      135deg,
+      rgb(54, 149, 34, 0.6) 0 12%,
+      rgb(100, 53, 152, 0.6) 12% 76%,
+      rgb(175, 36, 36, 0.6) 76%
+    );
+  }
+
+  .hero img {
+    width: min(100%, 19rem);
+  }
+
+  .modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 3.5rem 4.5rem;
+  }
+
+  .modes > section {
+    padding: 2rem;
+  }
 }
