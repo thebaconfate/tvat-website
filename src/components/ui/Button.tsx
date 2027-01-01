@@ -2,6 +2,7 @@ import type React from "react";
 import styles from "./Button.module.css";
 import { cx } from "./cx";
 import Spinner from "./Spinner";
+import { useBusyCursor } from "./useBusyCursor";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "tertiary" | "danger" | "stepper";
@@ -16,6 +17,8 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  useBusyCursor(pending);
+
   return (
     <button
       {...props}
