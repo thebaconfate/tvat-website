@@ -9,13 +9,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-${{ github.event.workflow_run.head_branch }}
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
@@ -52,22 +51,60 @@ jobs:
       GH_REPO: ${{ github.repository }}
       MERGED_BY: ${{ github.event.workflow_run.actor.login }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: test
+          fetch-depth: 0
+
       - name: Merge main into test
         id: merge
         run: |
           gh label create test-sync --force --color FBCA04 --description "main can't be merged into test automatically" >/dev/null
           issue="$(gh issue list --label test-sync --state open --json number --jq '.[0].number // empty')"
-          status="$(curl -sS -o "$RUNNER_TEMP/merge.json" -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GH_REPO/merges" \
-            -d '{"base": "test", "head": "main", "commit_message": "Merge main into test"}')"
-          case "$status" in
-            201 | 204)
-              if [ "$status" = 201 ]; then
-                echo "sha=$(jq -r .sha "$RUNNER_TEMP/merge.json")" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          result=rejected
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main test
+            git reset --quiet --hard origin/test
+            if git merge-base --is-ancestor origin/main HEAD; then
+              result=current
+              break
+            fi
+            status=0
+            git merge --no-ff -m "Merge main into test" origin/main || status=$?
+            if [ "$status" = 1 ]; then
+              files="$(git diff --name-only --diff-filter=U | sed 's/.*/`&`/' | paste -sd' ' -)"
+              git merge --abort
+              result=conflict
+              break
+            elif [ "$status" != 0 ]; then
+              echo "::error::git merge failed with exit code $status"
+              exit 1
+            fi
+            changed=true
+            if git diff --quiet origin/test HEAD; then
+              changed=false
+            fi
+            if git push origin HEAD:test; then
+              result=merged
+              break
+            fi
+          done
+
+          case "$result" in
+            merged | current)
+              if [ "$result" = merged ] && [ "$changed" = true ]; then
+                echo "deploy=true" >> "$GITHUB_OUTPUT"
+              elif [ "$result" = merged ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+                echo "merged main into test, but test's files didn't change, so not deploying"
+              elif [ "$result" = merged ]; then
+                echo "test's files didn't change; re-run, so deploying test anyway"
+                echo "deploy=true" >> "$GITHUB_OUTPUT"
               elif [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
                 echo "test already has everything from main; re-run, so deploying test anyway"
-                echo "sha=$(gh api "repos/$GH_REPO/commits/test" --jq .sha)" >> "$GITHUB_OUTPUT"
+                echo "deploy=true" >> "$GITHUB_OUTPUT"
               else
                 echo "test already has everything from main"
               fi
@@ -75,13 +112,13 @@ jobs:
                 gh issue close "$issue" --comment "main was merged into test automatically again."
               fi
               ;;
-            409)
+            conflict)
               people="$({
                 gh api "repos/$GH_REPO/compare/main...test" --jq '.commits[].author.login // empty'
                 echo "$MERGED_BY"
               } | grep -v '\[bot\]$' | sort -u | paste -sd, -)"
               mentions="$(tr ',' '\n' <<<"$people" | sed '/^$/d; s/^/@/' | paste -sd' ' -)"
-              msg="main can't be merged into test automatically: they conflict. ${mentions:+$mentions: }merge main into test by hand and resolve the conflict, or reset test (docs/deployment.md)."
+              msg="main can't be merged into test automatically: they conflict in $files. ${mentions:+$mentions: }merge main into test by hand and resolve the conflict, or reset test (docs/deployment.md)."
               title="main can't be merged into test automatically"
               if [ -n "$issue" ]; then
                 gh issue comment "$issue" --body "$msg"
@@ -91,25 +128,19 @@ jobs:
               fi
               ;;
             *)
-              echo "::error::Merging main into test failed with HTTP $status"
-              cat "$RUNNER_TEMP/merge.json"
+              echo "::error::Pushing the merge to test was rejected three times"
               exit 1
               ;;
           esac
 
-      - uses: actions/checkout@v7
-        if: steps.merge.outputs.sha != ''
-        with:
-          ref: ${{ steps.merge.outputs.sha }}
-
       - name: Install Railway CLI
-        if: steps.merge.outputs.sha != ''
+        if: steps.merge.outputs.deploy == 'true'
         run: |
           bash <(curl -fsSL railway.com/install.sh) -y
           echo "$HOME/.railway/bin" >> "$GITHUB_PATH"
 
       - name: Deploy test
-        if: steps.merge.outputs.sha != ''
+        if: steps.merge.outputs.deploy == 'true'
         run: railway up --ci --service ${{ secrets.SERVICE_NAME }}
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

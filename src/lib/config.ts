@@ -15,6 +15,7 @@ type PaymentConfig = {
 };
 
 type Config = {
+  siteUrl: string;
   database: PoolConfig;
   resend: ResendConfig;
   email: string;
@@ -32,15 +33,13 @@ export function getEnv(
 }
 
 export const config: Config = {
+  siteUrl: getEnv("SITE_URL"),
   database: {
     host: getEnv("DB_HOST"),
     port: parseInt(getEnv("DB_PORT")),
     user: getEnv("DB_USER"),
     password: getEnv("DB_PASSWORD"),
     database: getEnv("DB_DATABASE"),
-    max: 10,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 2_000,
   },
   resend: {
     apiKey: getEnv("RESEND_API_KEY"),

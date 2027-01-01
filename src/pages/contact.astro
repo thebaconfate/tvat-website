@@ -1,9 +1,8 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import ContactFormPage from "@/components/web/contact/ContactFormPage";
-const title = "Contact";
+import Layout from "@/layouts/Layout.astro";
+import ContactPage from "@/components/web/contact/ContactPage.astro";
 ---
 
-<Layout title={title}>
-  <ContactFormPage client:load />
+<Layout title="Contact">
+  <ContactPage />
 </Layout>

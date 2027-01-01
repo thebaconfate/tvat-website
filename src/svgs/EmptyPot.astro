@@ -1,0 +1,141 @@
+---
+import styles from "./EmptyPot.module.css";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="20 240 724 190"
+  role="img"
+  aria-labelledby="empty-pot-title"
+  class={className}
+>
+  <title id="empty-pot-title">De lege soepketel is van de brander gevallen en ligt omgekieperd op de grond in een plas krambambouli die eruit gelopen is. De lepel staat tegen de brander. Ernaast ligt een Vatter te slapen met een lege fles naast zijn hand en zijn klak op zijn knie.</title>
+  <defs>
+    <mask id="pot-side">
+      <rect width="640" height="440" fill="white" />
+      <g fill="none" stroke="black" stroke-linecap="round">
+        <ellipse cx="520" cy="354" rx="18" ry="50" stroke-width="3" />
+        <path d="M374 318 L488 312" stroke-width="5" />
+        <path d="M386 332 L430 330" stroke-width="2.5" />
+      </g>
+    </mask>
+    <mask id="puddle-shine">
+      <rect width="640" height="440" fill="white" />
+      <path
+        d="M534 401 C548 401 562 402 574 404"
+        fill="none"
+        stroke="black"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      />
+    </mask>
+  </defs>
+
+  <g transform="translate(122 0)">
+    <g mask="url(#pot-side)" fill="black">
+      <path d="M384 306 L520 298 L520 406 L384 410 Q368 410 368 394 V322 Q368 306 384 306 Z" />
+      <ellipse cx="520" cy="354" rx="24" ry="56" />
+    </g>
+    <g fill="none" stroke="black" stroke-width="6" stroke-linecap="round">
+      <path d="M478 302 V289 Q478 281 486 281 H492 Q500 281 500 289 V301" />
+    </g>
+    <path
+      mask="url(#puddle-shine)"
+      d="M496 410 C496 396 506 386 520 390 C530 394 542 396 554 398 C570 397 588 401 596 406 C600 409 598 412 592 412 H496 Z"
+      fill="black"
+    />
+  </g>
+  <path
+    d="M346 410 L398 380"
+    stroke="black"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <ellipse
+    cx="406"
+    cy="375"
+    rx="13"
+    ry="8"
+    transform="rotate(-30 406 375)"
+    fill="black"
+  />
+
+  <g fill="none" stroke="black" stroke-linecap="round">
+    <path d="M404 384 H484" stroke-width="7" />
+    <path d="M410 386 L400 410 M478 386 L488 410" stroke-width="6" />
+    <path d="M444 398 V410" stroke-width="4" />
+    <path d="M412 384 V375 M444 384 V375 M476 384 V375" stroke-width="5" />
+  </g>
+  <path d="M422 389 H466 L461 399 H427 Z" fill="black" />
+  <path
+    d="M428 388 v-3 M437 388 v-4 M446 388 v-4 M455 388 v-4 M463 388 v-3"
+    stroke="black"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+
+  <g fill="black" stroke="black" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="112" cy="390" r="19" stroke="none" />
+    <path d="M128 386 L140 384 L140 398 L128 400 Z" stroke="none" />
+    <g class={styles.torso}>
+      <path
+        d="M138 378 C150 368 214 366 232 374 L236 410 L136 410 C132 400 132 386 138 378 Z"
+        stroke-width="2"
+      />
+      <path d="M150 382 Q170 360 194 364" stroke-width="11" fill="none" />
+      <ellipse cx="196" cy="364" rx="7" ry="6" stroke="none" />
+    </g>
+    <path d="M232 390 L314 396 L314 409 L232 410 Z" stroke-width="2" />
+    <path d="M234 388 L276 346 L306 402" stroke-width="15" fill="none" />
+    <path
+      d="M300 398 C306 390 318 392 320 400 L320 410 L298 410 Z"
+      stroke-width="3"
+    />
+    <path
+      d="M312 402 C318 396 330 398 332 404 L332 411 L312 411 Z"
+      stroke-width="3"
+    />
+    <path d="M146 404 Q120 414 92 406" stroke-width="11" fill="none" />
+    <ellipse cx="90" cy="405" rx="7" ry="5.5" stroke="none" />
+  </g>
+  <g transform="translate(76 401) rotate(-90)" fill="black">
+    <rect x="-7" y="-30" width="14" height="30" rx="4" />
+    <path d="M-7 -4 q0 6 4 7 v12 h6 v-12 q4 -1 4 -7 z" />
+  </g>
+  <g class={styles.cap}>
+    <g transform="translate(274 336) rotate(-12)" fill="black">
+      <path d="M-20 0 C-20 -9 -8 -13 2 -13 C14 -13 24 -9 24 0 L20 6 L-16 6 Z" />
+      <path d="M18 2 C26 0 34 4 36 8 C28 10 22 8 16 6 Z" />
+    </g>
+  </g>
+
+  <g
+    fill="none"
+    stroke="black"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path class={styles.z} d="M126 350 h11 l-11 12 h11" />
+    <path class={styles.z} d="M146 322 h15 l-15 16 h15" />
+    <path class={styles.z} d="M172 288 h19 l-19 20 h19" />
+  </g>
+
+  <path
+    d="M30 412 H736"
+    stroke="black"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <path
+    d="M40 412 l-5 -8 M728 412 l5 -8 M372 412 l-3 -7"
+    stroke="black"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+</svg>
