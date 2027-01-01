@@ -52,8 +52,8 @@ class AuthService {
   }
 
   async forgotPassword(email: string) {
-    const userPromise = this.userService.getUserByEmail(email);
-    const deletePromises = Promise.all([
+    const [user] = await Promise.all([
+      this.userService.getUserByEmail(email),
       database.query(
         `
         DELETE FROM password_recovery_tokens prt
@@ -69,11 +69,7 @@ class AuthService {
       `,
       ),
     ]);
-    const user = await userPromise;
-    if (!user) {
-      await deletePromises;
-      return;
-    }
+    if (!user) return;
     const token = randomBytes(32).toString("base64url");
     const hashedToken = createHash("sha256").update(token).digest("base64url");
     const createdAt = new Date();
@@ -82,7 +78,6 @@ class AuthService {
     resetURL.searchParams.append("token", token);
     try {
       await Promise.all([
-        deletePromises,
         database.query(
           `
         INSERT INTO password_recovery_tokens (user_id, token_hash, created_at, expires_at) VALUES
