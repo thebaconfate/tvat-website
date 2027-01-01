@@ -15,6 +15,7 @@ type PaymentConfig = {
 };
 
 type Config = {
+  siteUrl: string;
   database: PoolConfig;
   resend: ResendConfig;
   email: string;
@@ -32,6 +33,7 @@ export function getEnv(
 }
 
 export const config: Config = {
+  siteUrl: getEnv("SITE_URL", "https://www.tvat.be"),
   database: {
     host: getEnv("DB_HOST"),
     port: parseInt(getEnv("DB_PORT")),

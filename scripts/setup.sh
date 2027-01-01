@@ -108,6 +108,7 @@ DB_PORT=5432
 DB_USER=tvat
 DB_PASSWORD=$1
 DB_DATABASE=tvat
+SITE_URL=http://localhost:4321
 RESEND_API_KEY=re_development_placeholder
 DOMAIN=example.com
 VATMAIL=dev@example.com
