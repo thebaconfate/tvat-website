@@ -90,13 +90,25 @@ const onlyPraeses = people.length === 1;
 </main>
 
 <script>
-  const frames = document.querySelectorAll<HTMLButtonElement>(
-    "button[data-badges]",
-  );
-  for (const frame of frames)
-    frame.addEventListener("click", () => {
-      const open = frame.getAttribute("aria-pressed") !== "true";
-      for (const other of frames)
-        other.setAttribute("aria-pressed", String(other === frame && open));
+  const frames = document.querySelectorAll<HTMLElement>("[data-frame]");
+
+  function setOpen(frame: HTMLElement, open: boolean) {
+    frame.toggleAttribute("data-open", open);
+    if (frame.hasAttribute("aria-pressed"))
+      frame.setAttribute("aria-pressed", String(open));
+  }
+
+  for (const frame of frames) {
+    frame.addEventListener("pointerenter", ({ pointerType }) => {
+      if (pointerType === "mouse") setOpen(frame, true);
     });
+    frame.addEventListener("pointerleave", ({ pointerType }) => {
+      if (pointerType === "mouse") setOpen(frame, false);
+    });
+    if (frame instanceof HTMLButtonElement)
+      frame.addEventListener("click", () => {
+        const open = !frame.hasAttribute("data-open");
+        for (const other of frames) setOpen(other, other === frame && open);
+      });
+  }
 </script>

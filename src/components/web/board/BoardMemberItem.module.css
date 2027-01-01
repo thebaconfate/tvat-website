@@ -136,32 +136,17 @@ button.frame {
   rotate: 45deg;
 }
 
-.frame[aria-pressed="true"] .photo,
-.frame[aria-pressed="true"] .initials {
+.frame[data-open] .photo,
+.frame[data-open] .initials {
   opacity: 0.6;
 }
 
-.frame[aria-pressed="true"] .overlay {
+.frame[data-open] .overlay {
   opacity: 1;
 }
 
-.frame[aria-pressed="true"] .bar {
+.frame[data-open] .bar {
   transform: scaleX(1);
-}
-
-@media (hover: hover) {
-  .frame:hover .photo,
-  .frame:hover .initials {
-    opacity: 0.6;
-  }
-
-  .frame:hover .overlay {
-    opacity: 1;
-  }
-
-  .frame:hover .bar {
-    transform: scaleX(1);
-  }
 }
 
 @media (min-width: 768px) {
