@@ -1,5 +1,6 @@
 import Checkbox from "@/components/ui/Checkbox";
 import { toast } from "@/components/ui/toast";
+import { useBusyCursor } from "@/components/ui/useBusyCursor";
 import type { OrderData, OrderPatch } from "@/lib/domain/krambambouli";
 import styles from "./KrambambouliOrderItem.module.css";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
@@ -26,6 +27,7 @@ export default function KrambambouliOrderItem({
     savedOrder,
     (current, patch: OrderPatch) => ({ ...current, ...patch }),
   );
+  useBusyCursor(saving);
 
   const updateOrder = (patch: OrderPatch) => {
     if (saving) return;
