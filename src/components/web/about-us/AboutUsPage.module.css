@@ -1,6 +1,5 @@
 .main {
   --gutter: max(1.25rem, calc((100vw - 68rem) / 2));
-  --tint: rgb(243, 238, 248);
   flex: 1;
   line-height: 1.6;
 }
@@ -131,7 +130,7 @@
 }
 
 .tinted {
-  background-color: var(--tint);
+  background-color: var(--color-tint);
 }
 
 .tinted > img {

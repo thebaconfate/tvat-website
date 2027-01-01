@@ -6,7 +6,7 @@ import { getEntry } from "astro:content";
 import { getCollection } from "astro:content";
 
 const { term } = Astro.params;
-if (!term) return Astro.redirect("/404");
+if (!term) return Astro.rewrite("/404");
 const boardYearCollection = await getCollection("boardYears");
 boardYearCollection.sort((a, b) => sortByTerm(a.data.term, b.data.term));
 const termIndex = boardYearCollection.findIndex((a) => a.data.term === term);
@@ -15,7 +15,7 @@ const nextTerm: string | undefined =
 const previousTerm: string | undefined =
   boardYearCollection[termIndex + 1]?.data.term;
 const boardYearEntry = await getEntry("boardYears", term);
-if (!boardYearEntry) return Astro.redirect("/404");
+if (!boardYearEntry) return Astro.rewrite("/404");
 const title = "Bestuur";
 ---
 

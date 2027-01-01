@@ -1,0 +1,23 @@
+---
+import { frames, type Moving } from "./curves";
+import styles from "./Wave.module.css";
+
+/** A line that changes shape in a loop, and stays still with reduced motion. */
+interface Props {
+  at: Moving;
+  seconds: number;
+  [attribute: string]: unknown;
+}
+const { at, seconds, ...attributes } = Astro.props;
+const still = at(0);
+---
+
+<path class={styles.still} d={still} {...attributes}></path>
+<path class={styles.moving} d={still} {...attributes}>
+  <animate
+    attributeName="d"
+    dur={`${seconds}s`}
+    repeatCount="indefinite"
+    values={frames(at)}
+  ></animate>
+</path>

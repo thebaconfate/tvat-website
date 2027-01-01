@@ -1,0 +1,48 @@
+---
+import card from "@/components/ui/Card.module.css";
+import { BoardRole } from "@/lib/board/board-role";
+import type { BoardYear } from "@/lib/board/board-year";
+import { ROUTES } from "@/lib/routes";
+import BoardHero from "./BoardHero.astro";
+import styles from "./AllBoardsPage.module.css";
+
+interface Props {
+  boardYears: BoardYear[];
+}
+const { boardYears } = Astro.props;
+
+const decades = Map.groupBy(boardYears, ({ term }) => `${term.slice(0, 3)}0`);
+const praesesOf = ({ boardMembers }: BoardYear) =>
+  boardMembers
+    .filter(({ boardRole }) => boardRole === BoardRole.President)
+    .map(({ name }) => name)
+    .join(" en ");
+---
+
+<main class={styles.main}>
+  <BoardHero>
+    <h1>Alle besturen</h1>
+    <p>Elk bestuursjaar met zijn praeses, sinds 1968</p>
+  </BoardHero>
+
+  <div class={styles.decades}>
+    {[...decades].map(([decade, years]) => (
+      <section>
+        <h2>Jaren {decade}</h2>
+        <ul>
+          {years.map((year) => (
+            <li>
+              <a
+                class={`${card.card} ${styles.year}`}
+                href={`${ROUTES.BOARD.url}/${year.term}`}
+              >
+                <strong>{year.term}</strong>
+                <span>{praesesOf(year)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</main>

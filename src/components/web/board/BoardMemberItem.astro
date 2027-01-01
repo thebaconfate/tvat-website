@@ -1,84 +1,74 @@
 ---
-import type { BoardMember } from "../../../lib/board/board-member";
-import { Boulon } from "../../../lib/board/boulon";
-import { Star } from "../../../lib/board/star";
+import { BoardRole } from "@/lib/board/board-role";
+import {
+  badgesLabel,
+  type Badge,
+  type BoardPerson,
+} from "@/lib/board/board-rows";
 import styles from "./BoardMemberItem.module.css";
 
 interface Props {
-  boardMember: BoardMember;
-  term: string;
-  last?: boolean;
-  index: number;
+  person: BoardPerson;
+  photo?: string;
+  color: number;
+  showRoles: boolean;
 }
-export function removeAccents(str: string): string {
-  return str
-    .normalize("NFD") // Split letters and diacritics (e.g. "é" → "é")
-    .replace(/[\u0300-\u036f]/g, "") // Remove all combining marks
-    .replace(/[()?]/g, "");
-}
-const { boardMember, term, index } = Astro.props;
-const src = `/boards/${term}/${removeAccents(boardMember.name.toLowerCase()).replaceAll(" ", "-")}`;
-const pngPath = `${src}.png`;
-const rgbColors = [styles.purple, styles.red, styles.green];
-const rgbaColors = [styles.purpleA, styles.redA, styles.greenA];
-const borderColors = [
-  styles.borderPurple,
-  styles.borderRed,
-  styles.borderGreen,
-];
-const i = index % 3;
+const { person, photo, color, showRoles } = Astro.props;
+const { name, roles, badges } = person;
+
+const colors = [styles.purple, styles.red, styles.green];
+const hasBadges = badges.length > 0;
+const Frame = hasBadges ? "button" : "div";
+const frameProps = hasBadges && {
+  type: "button" as const,
+  "aria-pressed": "false" as const,
+  "aria-label": `${name}: ${badgesLabel(badges)}`,
+};
+
+const roleLabels = roles.map((role) =>
+  role === BoardRole.SocialMedia
+    ? "Sociale\u00ADmedia\u00ADverantwoordelijke"
+    : role,
+);
+const words = name.replace(/[()?]/g, "").split(" ").filter(Boolean);
+const initials = [words[0], words.length > 1 && words[words.length - 1]]
+  .map((word) => (word ? word[0].toUpperCase() : ""))
+  .join("");
+const badgeImage = ({ kind, gold }: Badge) =>
+  `/${kind}-${gold ? "g" : "s"}.png`;
 ---
 
-<div class={styles.boardMember}>
-  <h2 class={styles.boardRole}>{boardMember.boardRole}</h2>
-  <div class={styles.boardMemberPictureContainer}>
-    <img
-      class={`${styles.boardMemberPicture} ${borderColors[i]}`}
-      src={pngPath}
-      alt={boardMember.name + "'s foto"}
-      onerror="
-      if (!this.dataset.fallbackTried) {
-      this.dataset.fallbackTried = 'true';
-      this.src = this.src.replace(/\.png$/i, '.jpg');
-    } else {
-      this.style.display = 'none';
-    }
-      "
-      loading="lazy"
-      decoding="async"
-    />
-    <div class:list={[styles.boardMemberOverlay, rgbaColors[i]]}>
-      <div class={styles.barsContainer}>
-        <div class={`${styles.leftTopBar} ${styles.bar} ${rgbColors[i]}`}></div>
-        <div class={`${styles.rightTopBar} ${styles.bar} ${rgbColors[i]}`}>
-        </div>
-        <div class={`${styles.leftBottomBar} ${styles.bar} ${rgbColors[i]}`}>
-        </div>
-        <div class={`${styles.rightBottomBar} ${styles.bar} ${rgbColors[i]}`}>
-        </div>
-      </div>
-      <div class={styles.boardMemberStars}>
-        {
-          boardMember.stars
-            ? boardMember.stars.map((s) =>
-                s === Star.Gold ? (
-                  <img src="/star-g.png" alt="Gouden ster" />
-                ) : (
-                  <img src="/star-s.png" alt="Zilvere ster" />
-                ),
-              )
-            : boardMember.boulons
-              ? boardMember.boulons.map((b) =>
-                  b === Boulon.Silver ? (
-                    <img src="/boulon-s.png" alt="Zilvere boulon" />
-                  ) : (
-                    <img src="/boulon-g.png" alt="Gouden boulon" />
-                  ),
-                )
-              : ""
-        }
-      </div>
-    </div>
-  </div>
-  <h3>{boardMember.name}</h3>
-</div>
+<li class={styles.member}>
+  {showRoles && <h2 class={styles.role}>{roleLabels.join(" en ")}</h2>}
+  <Frame
+    class:list={[styles.frame, colors[color % colors.length]]}
+    data-frame
+    {...frameProps}
+  >
+    {photo ? (
+      <img
+        class={styles.photo}
+        src={photo}
+        alt={`Foto van ${name}`}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <span class={styles.initials} aria-hidden="true">
+        {initials}
+      </span>
+    )}
+    <span class={styles.overlay} aria-hidden="true">
+      <span class={`${styles.bar} ${styles.leftTop}`}></span>
+      <span class={`${styles.bar} ${styles.rightTop}`}></span>
+      <span class={`${styles.bar} ${styles.leftBottom}`}></span>
+      <span class={`${styles.bar} ${styles.rightBottom}`}></span>
+      <span class={styles.badges}>
+        {badges.map((badge) => (
+          <img src={badgeImage(badge)} alt="" />
+        ))}
+      </span>
+    </span>
+  </Frame>
+  <p class={styles.name}>{name}</p>
+</li>

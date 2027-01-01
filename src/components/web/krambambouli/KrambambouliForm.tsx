@@ -222,7 +222,14 @@ export default function KrambambouliForm({
 
       if (!response.ok) {
         if (response.status < 500) pendingOrder.current = null;
-        setPopup({ title: PopupEnum.ERROR, text: retryText, show: true });
+        setPopup({
+          title: PopupEnum.ERROR,
+          text:
+            response.status === 403
+              ? "Bestellen kan niet meer: de verkoop is intussen gesloten. Je bestelling is niet geplaatst."
+              : retryText,
+          show: true,
+        });
         return;
       }
 

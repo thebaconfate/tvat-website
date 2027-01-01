@@ -1,8 +1,8 @@
 ---
-import styles from "./LoginPage.module.css";
+import AuthPage from "@/components/web/shared/AuthPage.astro";
 import LoginForm from "./LoginForm";
 ---
 
-<main class={styles.contentContainer}>
+<AuthPage>
   <LoginForm client:load />
-</main>
+</AuthPage>

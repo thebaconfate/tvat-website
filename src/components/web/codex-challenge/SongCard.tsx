@@ -1,3 +1,5 @@
+import card from "@/components/ui/Card.module.css";
+import { cx } from "@/components/ui/cx";
 import { youtubeVideoId, type Song } from "@/lib/codex-challenge";
 import styles from "./SongCard.module.css";
 
@@ -12,7 +14,7 @@ export default function SongCard({ song, showRecording = false }: Props) {
     showRecording && song.youtube ? youtubeVideoId(song.youtube) : undefined;
 
   return (
-    <div className={styles.card} aria-live="polite">
+    <div className={cx(card.card, styles.card)} aria-live="polite">
       <p className={styles.page}>Pagina {song.page}</p>
       <p className={styles.title}>{song.title}</p>
       {song.description && <p>{song.description}</p>}
