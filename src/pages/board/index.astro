@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+import AllBoardsPage from "@/components/web/board/AllBoardsPage.astro";
+import Layout from "@/layouts/Layout.astro";
+import { BoardYear, sortByTerm } from "@/lib/board/board-year";
+
+const boardYears = (await getCollection("boardYears"))
+  .map(({ data }) => new BoardYear(data))
+  .sort((a, b) => sortByTerm(a.term, b.term));
+---
+
+<Layout title="Alle besturen">
+  <AllBoardsPage boardYears={boardYears} />
+</Layout>

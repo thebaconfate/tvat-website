@@ -1,0 +1,59 @@
+.main {
+  flex: 1;
+  line-height: 1.35;
+}
+
+.decades {
+  display: grid;
+  gap: 2rem;
+  padding: 3rem max(1.25rem, calc((100vw - 68rem) / 2)) 4rem;
+}
+
+.decades section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.decades h2 {
+  color: var(--color-primary);
+  font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem);
+  line-height: 1.25;
+}
+
+.decades ul {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(12.5rem, calc(50% - 0.25rem)), 1fr)
+  );
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.year {
+  display: grid;
+  align-content: start;
+  gap: 0.1rem;
+  height: 100%;
+  padding: 0.6rem 0.875rem;
+  text-decoration: none;
+}
+
+.year strong {
+  color: var(--color-primary);
+}
+
+.year span {
+  overflow-wrap: anywhere;
+  color: #4a4a4a;
+  font-size: 0.9375rem;
+}
+
+.year:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 18%, white);
+}
+
+.year:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

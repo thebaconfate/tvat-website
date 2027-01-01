@@ -1,0 +1,42 @@
+.hero {
+  display: grid;
+  gap: 1.25rem;
+  padding: 3rem max(1.25rem, calc((100vw - 68rem) / 2));
+  background: linear-gradient(
+    135deg,
+    rgb(54, 149, 34, 0.6) 0 8%,
+    rgb(100, 53, 152, 0.6) 8% 94%,
+    rgb(175, 36, 36, 0.6) 94%
+  );
+}
+
+.hero h1,
+.hero h1 span,
+.hero p {
+  color: black;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 1.75rem + 3vw, 4.25rem);
+  line-height: 1.05;
+}
+
+.hero h1 span {
+  white-space: nowrap;
+}
+
+.hero p {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    background: linear-gradient(
+      135deg,
+      rgb(54, 149, 34, 0.6) 0 12%,
+      rgb(100, 53, 152, 0.6) 12% 76%,
+      rgb(175, 36, 36, 0.6) 76%
+    );
+  }
+}
