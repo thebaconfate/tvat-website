@@ -104,14 +104,20 @@ class AuthService {
   async resetPassword(password: string, token: string) {
     const hashedToken = createHash("sha256").update(token).digest("base64url");
     const hashedPassword = await hashPassword(password);
+    // One statement, so the token is used up exactly when the password changes. Of two
+    // simultaneous requests with the same token, only one gets to delete it.
     const result = await database.query(
       `
+      WITH used_token AS (
+          DELETE FROM password_recovery_tokens
+          WHERE token_hash = $2
+            AND expires_at > NOW()
+          RETURNING user_id
+      )
       UPDATE users u
       SET password = $1
-      FROM password_recovery_tokens prt
-      WHERE u.id = prt.user_id
-        AND prt.token_hash = $2
-        AND prt.expires_at > NOW()
+      FROM used_token
+      WHERE u.id = used_token.user_id
       RETURNING u.id
       `,
       [hashedPassword, hashedToken],
@@ -119,10 +125,6 @@ class AuthService {
     if (result.rowCount === 0) {
       throw new InvalidTokenError("This token is invalid or expired");
     }
-    await database.query(
-      `DELETE FROM password_recovery_tokens WHERE token_hash = $1`,
-      [hashedToken],
-    );
   }
 }
 
