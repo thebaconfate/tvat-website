@@ -1,6 +1,6 @@
 import styles from "./ContactFormPage.module.css";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import { contactFormSchema } from "@/lib/domain/contact";
+import { contactFormLimits, contactFormSchema } from "@/lib/domain/contact";
 import { Button } from "@/components/ui/Button";
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
@@ -11,6 +11,21 @@ import Textarea from "@/components/ui/Textarea";
 import { API_ROUTES } from "@/lib/routes";
 
 type FormState = "edit" | "success" | "error";
+
+const fieldNames = contactFormSchema.keyof().options;
+type FieldName = (typeof fieldNames)[number];
+
+async function serverFieldErrors(
+  response: Response,
+): Promise<Partial<Record<FieldName, string>>> {
+  const body = await response.json().catch(() => null);
+  const errors: Partial<Record<FieldName, string>> = {};
+  for (const name of fieldNames) {
+    const message = body?.properties?.[name]?.errors?.[0];
+    if (typeof message === "string") errors[name] = message;
+  }
+  return errors;
+}
 
 export default function ContactFormPage() {
   const [formState, setFormState] = useState<FormState>("edit");
@@ -27,13 +42,31 @@ export default function ContactFormPage() {
     validators: {
       onDynamic: contactFormSchema,
     },
-    onSubmit: async ({ value }) => {
+    listeners: {
+      onChange: ({ fieldApi }) => {
+        if (fieldApi.state.meta.errorMap.onServer === undefined) return;
+        fieldApi.setMeta((meta) => ({
+          ...meta,
+          errorMap: { ...meta.errorMap, onServer: undefined },
+        }));
+      },
+    },
+    onSubmit: async ({ value, formApi }) => {
       try {
         const response = await fetch(API_ROUTES.CONTACT.url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(value),
         });
+        if (response.status === 400) {
+          const errors = await serverFieldErrors(response);
+          for (const [name, message] of Object.entries(errors))
+            formApi.setFieldMeta(name as FieldName, (meta) => ({
+              ...meta,
+              errorMap: { ...meta.errorMap, onServer: message },
+            }));
+          if (Object.keys(errors).length > 0) return;
+        }
         setFormState(response.ok ? "success" : "error");
       } catch (e) {
         setFormState("error");
@@ -79,6 +112,7 @@ export default function ContactFormPage() {
                 id={field.name}
                 type="text"
                 autoComplete="name"
+                maxLength={contactFormLimits.name}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
                 required
@@ -93,6 +127,7 @@ export default function ContactFormPage() {
                 id={field.name}
                 type="email"
                 autoComplete="email"
+                maxLength={contactFormLimits.email}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
                 required
@@ -107,7 +142,7 @@ export default function ContactFormPage() {
             <Input
               id={field.name}
               type="text"
-              maxLength={20}
+              maxLength={contactFormLimits.subject}
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               required
@@ -123,6 +158,7 @@ export default function ContactFormPage() {
               name="message"
               className={styles.textarea}
               rows={5}
+              maxLength={contactFormLimits.message}
               required
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
