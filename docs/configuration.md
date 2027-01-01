@@ -17,6 +17,7 @@ are missing.
 | `IBAN`            | Payment details shown in the order confirmation email             | placeholder                |
 | `BIC`             | (idem)                                                            | placeholder                |
 | `ACCOUNTHOLDER`   | (idem)                                                            | `'t VAT`                   |
+| `JWT_SECRET`      | Signs the logins to `/app`; changing it logs everyone out. Required in production, random on every start in development when empty | generated |
 | `BOOTSTRAP_TOKEN` | Enables creating the first user ([first-user.md](first-user.md)); leave empty otherwise | empty |
 | `SYNC_TOKEN`      | Secret for syncing the activities ([activities.md](activities.md)); empty disables syncing | empty |
 
@@ -27,8 +28,9 @@ public code either. When `gh` is installed and logged in, `setup.sh` fills them 
 `.env`. When one changes, update it there (`gh variable set IBAN`) and in Railway, where
 production reads it.
 
-Secrets, like the production `RESEND_API_KEY`, are only kept in Railway. With the placeholder
-Resend key, sending an email fails and is logged, and orders still go through.
+Secrets, like the production `RESEND_API_KEY` and `JWT_SECRET`, are only kept in Railway. Give
+each environment its own `JWT_SECRET` (`openssl rand -hex 64`). With the placeholder Resend
+key, sending an email fails and is logged, and orders still go through.
 
 `scripts/db-pull.sh` also reads `RAILWAY_DB_SERVICE` (default `Postgres`) and
 `RAILWAY_DB_ENV` (default: the linked environment) when they're set.

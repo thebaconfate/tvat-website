@@ -1,25 +1,31 @@
-import crypto, { createHash, randomBytes } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import jwt from "jsonwebtoken";
+import { config } from "@/lib/config";
 import { userService } from "../users";
 import {
   tokenPayloadSchema,
   type Credentials,
   type JwtPayload,
 } from "@/lib/domain/auth";
-import { getAuthToken, hashPassword, verifyPassword } from "./auth.utils";
+import {
+  getAuthToken,
+  hashPassword,
+  SESSION_SECONDS,
+  verifyPassword,
+} from "./auth.utils";
 import { database } from "@/lib/infrastructure/database";
 import { mailService } from "../mail/mail.service";
 import { ROUTES } from "@/lib/routes";
 import { InvalidTokenError } from "./auth.errors";
 
 class AuthService {
-  private secretKey = crypto.randomBytes(64).toString("hex");
+  private secretKey = config.auth.jwtSecret;
 
   private userService = userService;
 
   private generateToken(payload: any) {
     return jwt.sign(payload, this.secretKey, {
-      expiresIn: "1h",
+      expiresIn: SESSION_SECONDS,
     });
   }
   verifyToken(token: string): JwtPayload | false {

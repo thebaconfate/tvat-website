@@ -19,7 +19,7 @@ It's safe to re-run, and it:
 
 1. installs the tools pinned in `mise.toml` (Node 26, pnpm, the Railway CLI) if you have
    [mise](https://mise.jdx.dev), and otherwise checks the tools on your `PATH`
-2. creates `.env` with local defaults and a generated database password
+2. creates `.env` with local defaults and generated secrets
    ([configuration](docs/configuration.md))
 3. runs `pnpm install`
 4. starts the local database in Docker; a new one gets the schema and development data, and
