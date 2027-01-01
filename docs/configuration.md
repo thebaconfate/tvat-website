@@ -11,7 +11,7 @@ are missing.
 | `DB_USER`         | Database user, created by Docker on a new volume                  | `tvat`                     |
 | `DB_PASSWORD`     | Database password, set by Docker on a new volume                  | generated                  |
 | `DB_DATABASE`     | Database name                                                     | `tvat`                     |
-| `SITE_URL`        | Address of the site, for the links in password reset emails; `https://www.tvat.be` when it isn't set | `http://localhost:4321` |
+| `SITE_URL`        | Address of the site, for the links in password reset emails | `http://localhost:4321` |
 | `RESEND_API_KEY`  | API key for sending emails with Resend                            | placeholder: sending fails |
 | `DOMAIN`          | Domain emails are sent from (`no-reply@DOMAIN`)                   | `example.com`              |
 | `VATMAIL`         | Address contact form messages are sent to                         | `dev@example.com`          |
