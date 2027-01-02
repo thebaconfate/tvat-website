@@ -75,7 +75,6 @@
   line-height: 1.25;
 }
 
-
 .song ol {
   display: grid;
   gap: 2rem;
@@ -105,6 +104,14 @@
 .refrain p {
   color: black;
   font-size: 1.125rem;
+}
+
+.song .single li {
+  padding-left: 0;
+}
+
+.song .single li::before {
+  content: none;
 }
 
 .refrain {
@@ -151,7 +158,8 @@
     scroll-margin-top: 0;
   }
 
-  .song hgroup {
+  .song hgroup,
+  .song .single {
     grid-column: 1 / -1;
   }
 
