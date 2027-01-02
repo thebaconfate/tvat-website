@@ -25,6 +25,18 @@
   height: 4.5rem;
 }
 
+.fill {
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--loader-height, 12rem);
+  font-size: 1.125rem;
+}
+
+.fill .icon {
+  width: 7rem;
+  height: 7rem;
+}
+
 .icon,
 .icon * {
   color: inherit;

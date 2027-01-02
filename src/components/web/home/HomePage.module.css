@@ -92,7 +92,8 @@
 .activities {
   display: grid;
   align-content: start;
-  min-height: 23.5rem;
+  --loader-height: 23.5rem;
+  min-height: var(--loader-height);
 }
 
 .activities article {

@@ -4,7 +4,7 @@ import styles from "./BrewingLoader.module.css";
 
 type BrewingLoaderProps = {
   children: ReactNode;
-  size?: "small" | "large";
+  size?: "small" | "large" | "fill";
   className?: string;
 };
 
