@@ -11,9 +11,9 @@ type Song = {
   title: string;
   credits: string;
   verses: string[][];
-  refrain: string[];
-  /** Sung after the last verse instead of the refrain. */
-  lastRefrain?: string[];
+  chorus?: string[];
+  /** Sung after the last verse instead of the chorus. */
+  lastChorus?: string[];
 };
 
 const songs: Song[] = [
@@ -55,7 +55,7 @@ const songs: Song[] = [
         'Stuur mij maar weer wat dieper"',
       ],
     ],
-    refrain: [
+    chorus: [
       "We zijn van 't VAT",
       "We zuipen ons zat",
       "We zien de pint in 't groot, dedju",
@@ -63,7 +63,7 @@ const songs: Song[] = [
       "Discipels van Bacchus",
       "En van de heer Gambrinus",
     ],
-    lastRefrain: [
+    lastChorus: [
       "We blijven van 't VAT",
       "We poepen ons nat",
       "Een porreke in ons bed, dedju",
@@ -102,11 +102,26 @@ const songs: Song[] = [
         "'t Is beestig te leven, een toekomst fatal.",
       ],
     ],
-    refrain: [
+    chorus: [
       "En we zijn de schachten,",
       "De schachten van 't VAT.",
       "Ja, we feesten als beesten",
       "En zuipen ons zat",
+    ],
+  },
+  {
+    id: "krambambouli",
+    title: "Krambambouli",
+    credits: "Onze extra strofe bij het lied 'Krambambouli'",
+    verses: [
+      [
+        "Krambambouli, zo wordt geheten",
+        "Dat warm en rood studentennat",
+        "Dat schuimt toch niet, dat moet ge weten",
+        "En het is niet blond maar 't maakt wel zat",
+        "Dat liedje hier dat klopt toch niet, maar toch drink ik Krambambouli",
+        "Krambimbambambouli, Krambambouli (BIS)",
+      ],
     ],
   },
 ];
@@ -122,7 +137,12 @@ const songs: Song[] = [
         <a class={`${button.button} ${button.primary}`} href="#clublied">
           Clublied
         </a>
-        <a class={styles.heroLink} href="#vatschachtenlied">Vatschachtenlied</a>
+        <a class={styles.heroLink} href="#vatschachtenlied">
+          Vatschachtenlied
+        </a>
+        <a class={styles.heroLink} href="#krambambouli">
+          Krambambouli
+        </a>
       </div>
     </div>
     <Image
@@ -133,48 +153,51 @@ const songs: Song[] = [
     />
   </section>
 
-  {
-    songs.map((song) => (
-      <section class={styles.song} id={song.id}>
-        <hgroup>
-          <h2>{song.title}</h2>
-          <p>{song.credits}</p>
-        </hgroup>
-        <ol>
-          {song.verses.map((verse, i) => {
-            const last = i === song.verses.length - 1;
-            const finale = last && song.lastRefrain;
-            return (
-              <li>
-                <Lyrics lines={verse} />
-                {/* On phones the refrain follows every verse; on wide screens
+  {songs.map((song) => (
+    <section class={styles.song} id={song.id}>
+      <hgroup>
+        <h2>{song.title}</h2>
+        <p>{song.credits}</p>
+      </hgroup>
+      <ol class:list={[song.verses.length === 1 && styles.single]}>
+        {song.verses.map((verse, i) => {
+          const last = i === song.verses.length - 1;
+          const finale = last && song.lastChorus;
+          const chorus = finale || song.chorus;
+          return (
+            <li>
+              <Lyrics lines={verse} />
+              {/* On phones the chorus follows every verse; on wide screens
                     it stays in view beside the verses, so only a cue is left. */}
+              {chorus && (
                 <div
                   class={
                     finale
-                      ? `${card.card} ${styles.refrain}`
-                      : `${card.card} ${styles.refrain} ${styles.repeated}`
+                      ? `${card.card} ${styles.chorus}`
+                      : `${card.card} ${styles.chorus} ${styles.repeated}`
                   }
                 >
                   <h3>{finale ? "Laatste refrein" : "Refrein"}</h3>
-                  <Lyrics lines={finale ? song.lastRefrain! : song.refrain} />
+                  <Lyrics lines={chorus} />
                 </div>
-                {!finale && (
-                  <p class={styles.cue} aria-hidden="true">
-                    Refrein
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+              )}
+              {chorus && !finale && (
+                <p class={styles.cue} aria-hidden="true">
+                  Refrein
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {song.chorus && (
         <div class={styles.side} aria-hidden="true">
-          <div class={`${card.card} ${styles.refrain}`}>
+          <div class={`${card.card} ${styles.chorus}`}>
             <h3>Refrein</h3>
-            <Lyrics lines={song.refrain} />
+            <Lyrics lines={song.chorus} />
           </div>
         </div>
-      </section>
-    ))
-  }
+      )}
+    </section>
+  ))}
 </main>
