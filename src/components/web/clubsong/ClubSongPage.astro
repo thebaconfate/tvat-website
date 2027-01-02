@@ -1,130 +1,74 @@
 ---
 import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
 import lustrumEtiket from "@/assets/images/Lustrum-Etiket.png";
 import button from "@/components/ui/Button.module.css";
 import card from "@/components/ui/Card.module.css";
+import type { CodexContent, CodexSong } from "@/lib/codex-song";
 import Lyrics from "./Lyrics.astro";
 import styles from "./ClubSongPage.module.css";
 
-type Song = {
-  id: string;
-  title: string;
-  credits: string;
-  verses: string[][];
-  refrain?: string[];
-  /** Sung after the last verse instead of the refrain. */
-  lastRefrain?: string[];
+const CHORUS = "refrein";
+
+type Verse = {
+  lines: string[];
+  chorus?: { name: string; lines: string[] };
 };
 
-const songs: Song[] = [
-  {
-    id: "clublied",
-    title: "Clublied",
-    credits: "Tekst: De Wizze · Melodie: 'Le grenadier de Flandre'",
-    verses: [
-      [
-        "Dat nu tot boordevol",
-        "Men onze pint volschenke",
-        "Dat nu weer met een kol",
-        "Het bier ons blijve wenke",
-        "We blijven alle dol",
-        "Van het gerstegeschenke",
-      ],
-      [
-        "We vrezen niet of nooit",
-        "Zij die ons nu belagen",
-        "De flik of de kaloot",
-        "En al die and're zagen",
-        "We vinden totterdood",
-        "In 't goede bier behagen",
-      ],
-      [
-        "En wanneer de dag komt",
-        "Dat wij dan moeten gaan",
-        "Dat niemand dan verstomd",
-        "Het is nog niet gedaan",
-        "Ik wil als doodskist rond",
-        "In een vat bier vergaan",
-      ],
-      [
-        "En wanneer ik paraat",
-        "Sta voor de heer Sint Pietre",
-        'Dan zeg ik: "Beste maat',
-        "De porren heb ik liever",
-        "En ook het bier van 't VAT",
-        'Stuur mij maar weer wat dieper"',
-      ],
-    ],
-    refrain: [
-      "We zijn van 't VAT",
-      "We zuipen ons zat",
-      "We zien de pint in 't groot, dedju",
-      "Een porreke op de schoot, dedju",
-      "Discipels van Bacchus",
-      "En van de heer Gambrinus",
-    ],
-    lastRefrain: [
-      "We blijven van 't VAT",
-      "We poepen ons nat",
-      "Een porreke in ons bed, dedju",
-      "We zuigen aan haar tet, dedju",
-      "Discipels van Bacchus",
-      "En van de heer Gambrinus",
-    ],
-  },
+const linesOf = (content: CodexContent): string[] =>
+  content.flatMap((item) => {
+    if (typeof item === "string") return item;
+    if (item.type !== "group") return [];
+    const lines = linesOf(item.content);
+    return lines.length === 1 ? `${lines[0]} (${item.repeat.label})` : lines;
+  });
+
+function versesOf(body: CodexSong["body"]): Verse[] {
+  const choruses = new Map<string, string[]>();
+  const verses: Verse[] = [];
+  for (const block of body) {
+    if (block.type === "stanza") verses.push({ lines: linesOf(block.content) });
+    if (block.type === "chorus")
+      choruses.set(block.name, linesOf(block.content));
+    if (block.type === "chorus" || block.type === "chorusRef") {
+      const verse = verses.at(-1);
+      const lines = choruses.get(block.name);
+      if (verse && lines) verse.chorus = { name: block.name, lines };
+    }
+  }
+  return verses;
+}
+
+const entries = [
+  { id: "clublied", song: await getEntry("codexSongs", "het-vatlied") },
   {
     id: "vatschachtenlied",
-    title: "Vatschachtenlied",
-    credits: "Melodie: 'The Wild Rover'",
-    verses: [
-      [
-        "In de maand september liep ik door de stad,",
-        "Strandde in een café tot ik geen geld meer had.",
-        "Met een heel droge lever ging ik nog op zoek,",
-        "En toen vond ik de Vatters in 't café om de hoek.",
-      ],
-      [
-        "Tussen al die anciens voelde ik mij zo groen,",
-        "Dus dopen mochten ze met mij ook wel doen.",
-        "Ik ging naar de senior en stelde mij voor,",
-        "Hij gaf mij een pint en ik slikte ze door.",
-      ],
-      [
-        "En als we gedoopt zijn, dan zwijnen we mee.",
-        "We zingen en dansen en zuipen voor twee.",
-        "We brossen de lessen, gaan niet meer naar schol.",
-        "In onze aders geen bloed meer, alleen nog alcool.",
-      ],
-      [
-        "Wij zijn goede schachten, kunnen wij niets aan doen.",
-        "We fetchen en ditchen en smoren ons groen.",
-        "Het zit in de genen: een vent is een kwal.",
-        "'t Is beestig te leven, een toekomst fatal.",
-      ],
-    ],
-    refrain: [
-      "En we zijn de schachten,",
-      "De schachten van 't VAT.",
-      "Ja, we feesten als beesten",
-      "En zuipen ons zat",
-    ],
+    song: await getEntry("clubSongs", "vatschachtenlied"),
   },
   {
     id: "krambambouli",
-    title: "Krambambouli",
-    credits: "Onze extra strofe bij het lied 'Krambambouli'",
-    verses: [
-      [
-        "Krambambouli, zo wordt geheten",
-        "Dat warm en rood studentennat",
-        "Dat schuimt toch niet, dat moet ge weten",
-        "En het is niet blond maar 't maakt wel zat",
-        "Dat liedje hier dat klopt toch niet, maar toch drink ik Krambambouli",
-        "Krambimbambambouli, Krambambouli (BIS)",
-      ],
-    ],
+    song: await getEntry("clubSongs", "krambambouli-extra-strofe"),
   },
 ];
+
+const songs = entries.map(({ id, song }) => {
+  if (!song) throw new Error(`The song for #${id} is missing`);
+  const { title, text, melody, body } = song.data;
+  const verses = versesOf(body);
+  return {
+    id,
+    title,
+    credits: [
+      text && `Tekst: ${text}`,
+      melody && `Melodie: ‘${melody}’`,
+      body[0].type === "instruction" && body[0].text,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    verses,
+    chorus: verses.find(({ chorus }) => chorus?.name === CHORUS)?.chorus,
+  };
+});
 ---
 
 <main class={styles.main}>
@@ -160,28 +104,26 @@ const songs: Song[] = [
         <p>{song.credits}</p>
       </hgroup>
       <ol class:list={[song.verses.length === 1 && styles.single]}>
-        {song.verses.map((verse, i) => {
-          const last = i === song.verses.length - 1;
-          const finale = last && song.lastRefrain;
-          const refrain = finale || song.refrain;
+        {song.verses.map(({ lines, chorus }) => {
+          const finale = chorus && chorus.name !== CHORUS;
           return (
             <li>
-              <Lyrics lines={verse} />
-              {/* On phones the refrain follows every verse; on wide screens
+              <Lyrics lines={lines} />
+              {/* On phones the chorus follows every verse; on wide screens
                     it stays in view beside the verses, so only a cue is left. */}
-              {refrain && (
+              {chorus && (
                 <div
                   class={
                     finale
-                      ? `${card.card} ${styles.refrain}`
-                      : `${card.card} ${styles.refrain} ${styles.repeated}`
+                      ? `${card.card} ${styles.chorus}`
+                      : `${card.card} ${styles.chorus} ${styles.repeated}`
                   }
                 >
                   <h3>{finale ? "Laatste refrein" : "Refrein"}</h3>
-                  <Lyrics lines={refrain} />
+                  <Lyrics lines={chorus.lines} />
                 </div>
               )}
-              {refrain && !finale && (
+              {chorus && !finale && (
                 <p class={styles.cue} aria-hidden="true">
                   Refrein
                 </p>
@@ -190,11 +132,11 @@ const songs: Song[] = [
           );
         })}
       </ol>
-      {song.refrain && (
+      {song.chorus && (
         <div class={styles.side} aria-hidden="true">
-          <div class={`${card.card} ${styles.refrain}`}>
+          <div class={`${card.card} ${styles.chorus}`}>
             <h3>Refrein</h3>
-            <Lyrics lines={song.refrain} />
+            <Lyrics lines={song.chorus.lines} />
           </div>
         </div>
       )}

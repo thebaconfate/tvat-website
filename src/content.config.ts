@@ -2,6 +2,7 @@ import { file, glob } from "astro/loaders";
 import { defineCollection } from "astro:content";
 import { readdir } from "node:fs/promises";
 import { songSchema } from "./lib/codex-challenge";
+import { codexSongSchema } from "./lib/codex-song";
 import { z } from "zod/v4";
 
 const boardYears = defineCollection({
@@ -45,4 +46,20 @@ const songs = defineCollection({
   schema: songSchema,
 });
 
-export const collections = { boardYears, boardPhotos, songs };
+const codexSongs = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/codex" }),
+  schema: codexSongSchema,
+});
+
+const clubSongs = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/club-songs" }),
+  schema: codexSongSchema,
+});
+
+export const collections = {
+  boardYears,
+  boardPhotos,
+  songs,
+  codexSongs,
+  clubSongs,
+};

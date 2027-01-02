@@ -52,5 +52,6 @@ section, [create the first user](docs/first-user.md).
 - [Configuration](docs/configuration.md): the `.env` variables, and where the real values live
 - [Database](docs/database.md): the local database, migrations, copying production
 - [Activities](docs/activities.md): the sync with the BSK calendar
+- [Codex](docs/codex.md): how the songs are stored and checked
 - [Creating the first user](docs/first-user.md): the first admin account
 - [Deployment](docs/deployment.md): how `main` reaches production, and its migrations
