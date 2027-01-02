@@ -11,7 +11,7 @@ type Song = {
   title: string;
   credits: string;
   verses: string[][];
-  refrain: string[];
+  refrain?: string[];
   /** Sung after the last verse instead of the refrain. */
   lastRefrain?: string[];
 };
@@ -109,6 +109,21 @@ const songs: Song[] = [
       "En zuipen ons zat",
     ],
   },
+  {
+    id: "krambambouli",
+    title: "Krambambouli",
+    credits: "Onze extra strofe bij het lied 'Krambambouli'",
+    verses: [
+      [
+        "Krambambouli, zo wordt geheten",
+        "Dat warm en rood studentennat",
+        "Dat schuimt toch niet, dat moet ge weten",
+        "En het is niet blond maar 't maakt wel zat",
+        "Dat liedje hier dat klopt toch niet, maar toch drink ik Krambambouli",
+        "Krambimbambambouli, Krambambouli (BIS)",
+      ],
+    ],
+  },
 ];
 ---
 
@@ -122,7 +137,12 @@ const songs: Song[] = [
         <a class={`${button.button} ${button.primary}`} href="#clublied">
           Clublied
         </a>
-        <a class={styles.heroLink} href="#vatschachtenlied">Vatschachtenlied</a>
+        <a class={styles.heroLink} href="#vatschachtenlied">
+          Vatschachtenlied
+        </a>
+        <a class={styles.heroLink} href="#krambambouli">
+          Krambambouli
+        </a>
       </div>
     </div>
     <Image
@@ -133,22 +153,23 @@ const songs: Song[] = [
     />
   </section>
 
-  {
-    songs.map((song) => (
-      <section class={styles.song} id={song.id}>
-        <hgroup>
-          <h2>{song.title}</h2>
-          <p>{song.credits}</p>
-        </hgroup>
-        <ol>
-          {song.verses.map((verse, i) => {
-            const last = i === song.verses.length - 1;
-            const finale = last && song.lastRefrain;
-            return (
-              <li>
-                <Lyrics lines={verse} />
-                {/* On phones the refrain follows every verse; on wide screens
+  {songs.map((song) => (
+    <section class={styles.song} id={song.id}>
+      <hgroup>
+        <h2>{song.title}</h2>
+        <p>{song.credits}</p>
+      </hgroup>
+      <ol class:list={[song.verses.length === 1 && styles.single]}>
+        {song.verses.map((verse, i) => {
+          const last = i === song.verses.length - 1;
+          const finale = last && song.lastRefrain;
+          const refrain = finale || song.refrain;
+          return (
+            <li>
+              <Lyrics lines={verse} />
+              {/* On phones the refrain follows every verse; on wide screens
                     it stays in view beside the verses, so only a cue is left. */}
+              {refrain && (
                 <div
                   class={
                     finale
@@ -157,24 +178,26 @@ const songs: Song[] = [
                   }
                 >
                   <h3>{finale ? "Laatste refrein" : "Refrein"}</h3>
-                  <Lyrics lines={finale ? song.lastRefrain! : song.refrain} />
+                  <Lyrics lines={refrain} />
                 </div>
-                {!finale && (
-                  <p class={styles.cue} aria-hidden="true">
-                    Refrein
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+              )}
+              {refrain && !finale && (
+                <p class={styles.cue} aria-hidden="true">
+                  Refrein
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {song.refrain && (
         <div class={styles.side} aria-hidden="true">
           <div class={`${card.card} ${styles.refrain}`}>
             <h3>Refrein</h3>
             <Lyrics lines={song.refrain} />
           </div>
         </div>
-      </section>
-    ))
-  }
+      )}
+    </section>
+  ))}
 </main>
