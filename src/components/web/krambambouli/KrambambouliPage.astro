@@ -4,6 +4,7 @@ import Expertise from "@/svgs/Expertise.astro";
 import Wine from "@/svgs/Wine.astro";
 import SleepingBrewer from "@/svgs/brewer/SleepingBrewer.astro";
 import button from "@/components/ui/Button.module.css";
+import SpiltPot from "@/components/ui/SpiltPot";
 import { ROUTES } from "@/lib/routes";
 import styles from "./KrambambouliPage.module.css";
 import KrambambouliForm from "./KrambambouliForm";
@@ -23,10 +24,35 @@ interface Props {
 }
 const { errors, products, deliveryLocations, pickupLocations, formActive } =
   Astro.props;
-const closed = !errors && !formActive;
+const closed = !formActive;
 ---
 
-{closed ? (
+{errors ? (
+  <main class={styles.bannerMain}>
+    <section class={styles.hero}>
+      <div role="alert">
+        <p class={styles.eyebrow}>Krambambouli</p>
+        <h1>De ketel is omgevallen</h1>
+        <p>
+          We kunnen het bestelformulier even niet laden. Probeer het opnieuw, of
+          kom later terug.
+        </p>
+        <div class={styles.actions}>
+          <a
+            class={`${button.button} ${button.primary}`}
+            href={ROUTES.KRAMBAMBOULI.url}
+          >
+            Opnieuw proberen
+          </a>
+          <a class={styles.heroLink} href={ROUTES.CONTACT.url}>
+            Contacteer ons
+          </a>
+        </div>
+      </div>
+      <SpiltPot className={`${styles.heroArt} ${styles.spiltPot}`} />
+    </section>
+  </main>
+) : closed ? (
   <main class={styles.bannerMain}>
     <section class={styles.hero}>
       <div>
@@ -77,11 +103,7 @@ const closed = !errors && !formActive;
       <Brewer class={styles.brewer} />
     </section>
     <div class={styles.contentContainer}>
-      {errors ? (
-        <div class={styles.altMessage}>
-          Something went wrong, contact the administrator...
-        </div>
-      ) : products && deliveryLocations && pickupLocations && formActive ? (
+      {products && deliveryLocations && pickupLocations && formActive ? (
         <KrambambouliForm
           products={products}
           pickupLocations={pickupLocations}
