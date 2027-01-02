@@ -1,0 +1,29 @@
+.icon {
+  flex: none;
+  overflow: visible;
+}
+
+.icon,
+.icon * {
+  color: inherit;
+}
+
+.puddle {
+  transform-box: fill-box;
+  transform-origin: 20% 40%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .puddle {
+    animation: seep 6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes seep {
+  from {
+    transform: scale(0.88, 0.92);
+  }
+  to {
+    transform: scale(1.03, 1.02);
+  }
+}

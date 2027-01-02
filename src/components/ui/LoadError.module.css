@@ -1,3 +1,25 @@
 .error {
+  display: inline;
+  margin-right: 0.25rem;
   color: var(--color-danger);
+}
+
+.fill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: var(--loader-height, 12rem);
+  text-align: center;
+}
+
+.fill .error {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.pot {
+  width: 7rem;
+  height: 7rem;
 }
