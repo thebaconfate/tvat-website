@@ -1,0 +1,86 @@
+{
+  "title": "Het Vatlied",
+  "section": "club",
+  "club": "’t VAT",
+  "page": 74,
+  "text": "De Wizze",
+  "melody": "Le grenadier de Flandre",
+  "body": [
+    {
+      "type": "stanza",
+      "content": [
+        "Dat nu tot boordevol",
+        "Men onze pint volschenke",
+        "Dat nu weer met een kol",
+        "Het bier ons blijve wenke",
+        "We blijven alle dol",
+        "Van het gerstegeschenke"
+      ]
+    },
+    {
+      "type": "chorus",
+      "name": "refrein",
+      "content": [
+        "We zijn van ’t VAT",
+        "We zuipen ons zat",
+        "We zien de pint in ’t groot, dedju",
+        "Een porreke op de schoot, dedju",
+        "Discipels van Bacchus",
+        "En van de heer Gambrinus"
+      ]
+    },
+    {
+      "type": "stanza",
+      "content": [
+        "We vrezen niet of nooit",
+        "Zij die ons nu belagen",
+        "De flik of de kaloot",
+        "En al die and’re zagen",
+        "We vinden totterdood",
+        "In ’t goede bier behagen"
+      ]
+    },
+    {
+      "type": "chorusRef",
+      "name": "refrein"
+    },
+    {
+      "type": "stanza",
+      "content": [
+        "En wanneer de dag komt",
+        "Dat wij dan moeten gaan",
+        "Dat niemand dan verstomd",
+        "Het is nog niet gedaan",
+        "Ik wil als doodskist rond",
+        "In een vat bier vergaan"
+      ]
+    },
+    {
+      "type": "chorusRef",
+      "name": "refrein"
+    },
+    {
+      "type": "stanza",
+      "content": [
+        "En wanneer ik paraat",
+        "Sta voor de heer Sint Pietre",
+        "Dan zeg ik: \"Beste maat",
+        "De porren heb ik liever",
+        "En ook het bier van ’t VAT",
+        "Stuur mij maar weer wat dieper\""
+      ]
+    },
+    {
+      "type": "chorus",
+      "name": "laatste refrein",
+      "content": [
+        "We blijven van ’t VAT",
+        "We poepen ons nat",
+        "Een porreke in ons bed, dedju",
+        "We zuigen aan haar tet, dedju",
+        "Discipels van Bacchus",
+        "En van de heer Gambrinus"
+      ]
+    }
+  ]
+}
