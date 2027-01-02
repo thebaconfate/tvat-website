@@ -114,6 +114,11 @@ else
     railway link || die "railway link failed"
   fi
 
+  # `railway ssh` can't reach a database that is asleep, and doesn't wake it either.
+  environment="${railway_env:-$(railway status 2>/dev/null </dev/null | awk '/^Environment:/ { print $2; exit }')}"
+  node scripts/wake-database.ts "$service" "$environment" \
+    || die "could not check whether the database is awake"
+
   # `railway ssh` asks to register a local SSH key when none is registered. Below, its
   # output is captured, which would hide that question and leave the script waiting on
   # it, so register a key here, in the open, first.
@@ -141,6 +146,8 @@ else
     echo "$remote_version" >&2
     die "could not run pg_dump in Railway service '$service' (run 'railway login' / 'railway link', or set RAILWAY_DB_SERVICE)"
   }
+  grep -q '^pg_dump (PostgreSQL)' <<<"$remote_version" \
+    || die "Railway service '$service' didn't answer with a pg_dump version; the local database is untouched"
   remote_desc="Railway service '$service'${railway_env:+ ($railway_env)} via railway ssh, $(tr -d '\r' <<<"$remote_version" | tail -n1)"
 fi
 
