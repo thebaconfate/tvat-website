@@ -24,10 +24,12 @@ export default function UpcomingActivities({ amount, locale }: Props) {
     refetch,
   } = useList(activitiesApi, { initialFilters });
 
-  if (loading) return <BrewingLoader>Activiteiten laden…</BrewingLoader>;
+  if (loading)
+    return <BrewingLoader size="fill">Activiteiten laden…</BrewingLoader>;
   if (error != null)
     return (
       <LoadError
+        size="fill"
         message={httpErrorMessage(error, "Activiteiten laden mislukt.")}
         onRetry={refetch}
       />

@@ -149,6 +149,16 @@
   color: black;
 }
 
+.heroArt.spiltPot {
+  max-width: 20rem;
+  stroke-width: 14;
+}
+
+.heroArt.spiltPot,
+.heroArt.spiltPot * {
+  color: black;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

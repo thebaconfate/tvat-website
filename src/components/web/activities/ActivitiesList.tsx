@@ -71,6 +71,7 @@ export default function ActivitiesList(props: Props) {
 
       {error != null && (
         <LoadError
+          size={activities.length === 0 ? "fill" : undefined}
           message={httpErrorMessage(error, "Activiteiten laden mislukt.")}
           onRetry={refetch}
         />
