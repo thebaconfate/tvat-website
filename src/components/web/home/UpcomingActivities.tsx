@@ -29,6 +29,7 @@ export default function UpcomingActivities({ amount, locale }: Props) {
   if (error != null)
     return (
       <LoadError
+        size="fill"
         message={httpErrorMessage(error, "Activiteiten laden mislukt.")}
         onRetry={refetch}
       />
