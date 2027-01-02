@@ -1,0 +1,29 @@
+{
+  "title": "Krambambouli",
+  "section": "club",
+  "club": "’t VAT",
+  "body": [
+    {
+      "type": "instruction",
+      "text": "Onze extra strofe bij het lied ‘Krambambouli’"
+    },
+    {
+      "type": "stanza",
+      "content": [
+        "Krambambouli, zo wordt geheten",
+        "Dat warm en rood studentennat",
+        "Dat schuimt toch niet, dat moet ge weten",
+        "En het is niet blond maar ’t maakt wel zat",
+        "Dat liedje hier dat klopt toch niet, maar toch drink ik Krambambouli",
+        {
+          "type": "group",
+          "repeat": {
+            "times": 2,
+            "label": "BIS"
+          },
+          "content": ["Krambimbambambouli, Krambambouli"]
+        }
+      ]
+    }
+  ]
+}
