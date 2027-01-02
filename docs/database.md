@@ -47,3 +47,6 @@ production database needs no public endpoint, and it backs up your local databas
 `.db-backups/` first. You need access to the Railway project (`railway login`,
 `railway link`). The PostgreSQL tools it uses locally run inside the database container, so
 they needn't be installed.
+
+When the production database is asleep, the script first wakes it by opening the site, because
+`railway ssh` can't reach a sleeping service.
