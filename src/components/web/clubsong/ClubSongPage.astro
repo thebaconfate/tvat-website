@@ -8,7 +8,7 @@ import type { CodexContent, CodexSong } from "@/lib/codex-song";
 import Lyrics from "./Lyrics.astro";
 import styles from "./ClubSongPage.module.css";
 
-const REFRAIN = "refrein";
+const CHORUS = "refrein";
 
 type Verse = {
   lines: string[];
@@ -18,7 +18,9 @@ type Verse = {
 const linesOf = (content: CodexContent): string[] =>
   content.flatMap((item) => {
     if (typeof item === "string") return item;
-    return item.type === "group" ? linesOf(item.content) : [];
+    if (item.type !== "group") return [];
+    const lines = linesOf(item.content);
+    return lines.length === 1 ? `${lines[0]} (${item.repeat.label})` : lines;
   });
 
 function versesOf(body: CodexSong["body"]): Verse[] {
@@ -43,6 +45,10 @@ const entries = [
     id: "vatschachtenlied",
     song: await getEntry("clubSongs", "vatschachtenlied"),
   },
+  {
+    id: "krambambouli",
+    song: await getEntry("clubSongs", "krambambouli-extra-strofe"),
+  },
 ];
 
 const songs = entries.map(({ id, song }) => {
@@ -52,11 +58,15 @@ const songs = entries.map(({ id, song }) => {
   return {
     id,
     title,
-    credits: [text && `Tekst: ${text}`, melody && `Melodie: ‘${melody}’`]
+    credits: [
+      text && `Tekst: ${text}`,
+      melody && `Melodie: ‘${melody}’`,
+      body[0].type === "instruction" && body[0].text,
+    ]
       .filter(Boolean)
       .join(" · "),
     verses,
-    refrain: verses.find(({ chorus }) => chorus?.name === REFRAIN)?.chorus,
+    chorus: verses.find(({ chorus }) => chorus?.name === CHORUS)?.chorus,
   };
 });
 ---
@@ -74,6 +84,9 @@ const songs = entries.map(({ id, song }) => {
         <a class={styles.heroLink} href="#vatschachtenlied">
           Vatschachtenlied
         </a>
+        <a class={styles.heroLink} href="#krambambouli">
+          Krambambouli
+        </a>
       </div>
     </div>
     <Image
@@ -90,20 +103,20 @@ const songs = entries.map(({ id, song }) => {
         <h2>{song.title}</h2>
         <p>{song.credits}</p>
       </hgroup>
-      <ol>
+      <ol class:list={[song.verses.length === 1 && styles.single]}>
         {song.verses.map(({ lines, chorus }) => {
-          const finale = chorus && chorus.name !== REFRAIN;
+          const finale = chorus && chorus.name !== CHORUS;
           return (
             <li>
               <Lyrics lines={lines} />
-              {/* On phones the refrain follows every verse; on wide screens
+              {/* On phones the chorus follows every verse; on wide screens
                     it stays in view beside the verses, so only a cue is left. */}
               {chorus && (
                 <div
                   class={
                     finale
-                      ? `${card.card} ${styles.refrain}`
-                      : `${card.card} ${styles.refrain} ${styles.repeated}`
+                      ? `${card.card} ${styles.chorus}`
+                      : `${card.card} ${styles.chorus} ${styles.repeated}`
                   }
                 >
                   <h3>{finale ? "Laatste refrein" : "Refrein"}</h3>
@@ -119,11 +132,11 @@ const songs = entries.map(({ id, song }) => {
           );
         })}
       </ol>
-      {song.refrain && (
+      {song.chorus && (
         <div class={styles.side} aria-hidden="true">
-          <div class={`${card.card} ${styles.refrain}`}>
+          <div class={`${card.card} ${styles.chorus}`}>
             <h3>Refrein</h3>
-            <Lyrics lines={song.refrain.lines} />
+            <Lyrics lines={song.chorus.lines} />
           </div>
         </div>
       )}

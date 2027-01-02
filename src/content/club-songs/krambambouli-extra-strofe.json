@@ -1,9 +1,12 @@
 {
-  "title": "Krambambouli: extra strofe",
+  "title": "Krambambouli",
   "section": "club",
   "club": "’t VAT",
-  "melody": "Krambambouli",
   "body": [
+    {
+      "type": "instruction",
+      "text": "Onze extra strofe bij het lied ‘Krambambouli’"
+    },
     {
       "type": "stanza",
       "content": [

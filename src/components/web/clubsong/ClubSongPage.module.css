@@ -75,7 +75,6 @@
   line-height: 1.25;
 }
 
-
 .song ol {
   display: grid;
   gap: 2rem;
@@ -102,22 +101,30 @@
 }
 
 .song li p,
-.refrain p {
+.chorus p {
   color: black;
   font-size: 1.125rem;
 }
 
-.refrain {
+.song .single li {
+  padding-left: 0;
+}
+
+.song .single li::before {
+  content: none;
+}
+
+.chorus {
   margin-left: -1.75rem;
   padding: 1rem 1.25rem 1rem 1.75rem;
 }
 
-.refrain h3 {
+.chorus h3 {
   color: var(--color-primary);
   font-size: 1rem;
 }
 
-.song .refrain p {
+.song .chorus p {
   font-size: 1.0625rem;
   font-weight: 600;
 }
@@ -151,11 +158,12 @@
     scroll-margin-top: 0;
   }
 
-  .song hgroup {
+  .song hgroup,
+  .song .single {
     grid-column: 1 / -1;
   }
 
-  .song .refrain {
+  .song .chorus {
     margin-left: 0;
     padding-left: 1.25rem;
   }
@@ -175,7 +183,7 @@
     display: block;
   }
 
-  .song .side .refrain {
+  .song .side .chorus {
     position: sticky;
     top: 1.5rem;
     width: fit-content;
@@ -183,7 +191,7 @@
     padding: 1.5rem 2rem;
   }
 
-  .song .side .refrain p {
+  .song .side .chorus p {
     font-size: 1.25rem;
   }
 }
